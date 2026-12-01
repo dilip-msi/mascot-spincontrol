@@ -1,0 +1,122 @@
+/* Site footer and the floating WhatsApp button. */
+
+.site-footer {
+  background: var(--color-brand);
+  color: #fff;
+  padding: 48px;
+}
+
+/* Live footer columns start at x = 64 / 632 / 944 (each text block ≤400px). */
+.site-footer__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 568px) minmax(0, 312px) minmax(0, 400px);
+  gap: 0;
+  padding-left: 16px;
+}
+
+.site-footer__columns > div > p {
+  max-width: 400px;
+}
+
+.site-footer__columns > div > h2 {
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .site-footer__columns > div > h2 {
+    white-space: normal;
+  }
+}
+
+.site-footer__social a {
+  display: inline-flex;
+  padding: 8px;
+  margin-left: -8px;
+  margin-right: -8px;
+  transition: color 0.2s;
+}
+
+/* Social icon hover colours, as on the live theme. */
+.site-footer__social a[aria-label="facebook"]:hover {
+  color: #49659d;
+}
+
+.site-footer__social a[aria-label="youtube"]:hover {
+  color: red;
+}
+
+.site-footer__social a[aria-label="linkedin"]:hover {
+  color: #0077b5;
+}
+
+.site-footer__social a[aria-label="instagram"]:hover {
+  color: #e1306c;
+}
+
+.site-footer__social a[aria-label="x"]:hover {
+  color: #09aeec;
+}
+
+.site-footer h2 {
+  font-size: 19px;
+  line-height: 24px;
+  margin-bottom: 16px;
+}
+
+.site-footer__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 19px;
+}
+
+.site-footer__bold {
+  font-weight: 700;
+  white-space: pre-line;
+}
+
+.site-footer__social {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+  list-style: none;
+  padding: 0;
+}
+
+.site-footer__social svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+@media (max-width: 767px) {
+  .site-footer {
+    padding: 32px 16px;
+  }
+
+  .site-footer__columns {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 0;
+  }
+}
+
+.whatsapp-button {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #25d366;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+
+.whatsapp-button svg {
+  width: 30px;
+  height: 30px;
+  fill: #fff;
+}

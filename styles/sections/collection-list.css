@@ -1,0 +1,71 @@
+/* Section: collection list (thumbnails / tiles). */
+
+.collection-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+}
+
+.collection-thumbs a {
+  width: 144px;
+  text-align: center;
+}
+
+.collection-thumbs img {
+  width: 144px;
+  height: 144px;
+  object-fit: cover;
+  margin-bottom: 11px;
+}
+
+.collection-thumbs h3 {
+  font-size: 20px;
+  line-height: 26.67px;
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 767px) {
+  .collection-thumbs a,
+  .collection-thumbs img {
+    width: 100px;
+  }
+
+  .collection-thumbs img {
+    height: 100px;
+  }
+
+  .collection-thumbs h3 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+}
+
+.collection-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.collection-tiles a {
+  text-align: center;
+}
+
+.collection-tiles img {
+  aspect-ratio: 1;
+  width: 100%;
+  object-fit: cover;
+  margin-bottom: 12px;
+}
+
+.collection-tiles h3 {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+@media (max-width: 767px) {
+  .collection-tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+}

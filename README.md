@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mascot Spincontrol website
 
-## Getting Started
+The company website (mascotspincontrol.in), rebuilt from Shopify as a standalone
+Next.js site with no Shopify subscription.
 
-First, run the development server:
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **CMS:** [Keystatic](https://keystatic.com) at `/keystatic`. Content is stored as files in `content/`.
+- **Hosting:** Cloudflare Workers (free plan) via [OpenNext](https://opennext.js.org/cloudflare)
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000, CMS at http://localhost:3000/keystatic
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local development server |
+| `npm run lint` | ESLint |
+| `npm run build` | Next.js production build |
+| `npm run preview` | Build for Cloudflare and run it locally (use this to test before deploying) |
+| `npm run deploy` | Build and deploy to Cloudflare |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/                         Routes only (Next.js App Router)
+  (site)/                    The public website: shared header/footer layout
+    page.tsx                 Homepage                      /
+    products/[handle]/       Service page                  /products/…
+    collections/[handle]/    Collection page               /collections/…
+    pages/[handle]/          Content page                  /pages/…
+    blogs/[blog]/            Blog listing + articles       /blogs/…
+    search/                  Search                        /search
+  keystatic/                 CMS admin UI                  /keystatic
+  api/keystatic/             CMS API
+  global-not-found.tsx       404 page for unknown URLs
 
-## Learn More
+components/
+  layout/                    Site header, footer, mobile menu, announcement bar
+  sections/                  One component per CMS page-section type (+ index.tsx registry)
+  cards/                     Service, article and testimonial cards
+  ui/                        Reusable building blocks: carousel, slideshow, breadcrumbs, icons, …
+  forms/                     Site forms (contact, brochure, volunteer, pledge, clients)
+  search/                    Client-side search results
 
-To learn more about Next.js, take a look at the following resources:
+cms/                         CMS content model (assembled in keystatic.config.ts)
+  collections/               Services, collections, pages, blogs, articles
+  singletons/                Homepage, header, footer, announcement bar, site settings
+  blocks.ts                  Page-section blocks editors can add to the homepage and pages
+  fields.ts                  Shared field helpers
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+lib/
+  content.ts                 Reads content/ at build time for the pages
+  actions/submit-form.ts     Server action that receives form submissions
+  forms.ts                   Form field definitions
+  format.ts                  Formatting helpers (dates)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+styles/
+  globals.css                Entry point: imports every file below, in cascade order
+  foundation/                Design tokens, base elements, layout, buttons, rich text
+  layout/                    Header, footer
+  components/                Cards, carousel, slideshow, breadcrumbs, forms
+  sections/                  One file per page-section type
+  pages/                     Page-specific styles (service, article, search, 404)
+  utilities.css              Helpers (loaded last)
 
-## Deploy on Vercel
+content/                     Site content, edited through the CMS (YAML + Markdoc)
+public/images, public/videos Media uploaded through the CMS
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Adding a new page-section type
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Define its fields in `cms/blocks.ts`.
+2. Create its component in `components/sections/` and register it in `components/sections/index.tsx`.
+3. Add its styles in `styles/sections/` and import the file in `styles/globals.css`.
+
+## Rendering on Cloudflare
+
+All pages are generated at build time (`generateStaticParams` + `dynamicParams = false`).
+Cache Components (`"use cache"`) is deliberately **off**: it hangs on Cloudflare's free
+static-assets cache (see the comment in `next.config.ts`). A CMS save commits to the
+repository, and Cloudflare rebuilds the site.
+
+## Environment variables
+
+Put these in `.env.local` locally and in the Cloudflare dashboard for production.
+Never commit them.
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL (defaults to https://mascotspincontrol.in) |
+| `NEXT_PUBLIC_KEYSTATIC_STORAGE` | `cloud` in production (Keystatic Cloud), unset locally |
+| `NEXT_PUBLIC_KEYSTATIC_CLOUD_PROJECT` | Keystatic Cloud project, e.g. `team/project` |
+| `FORM_EMAIL_TO` | Where form submissions are sent (email delivery still to be configured) |

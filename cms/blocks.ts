@@ -1,0 +1,263 @@
+import { fields } from "@keystatic/core";
+import { background, buttonFields, imageField, richText } from "./fields";
+
+/** Reusable page sections, used by the homepage and by pages with custom layouts. */
+export const sections = fields.blocks(
+  {
+    heroBanner: {
+      label: "Hero banner (image with title)",
+      schema: fields.object({
+        image: imageField("Image", "banners"),
+        heading: fields.text({ label: "Title on the image" }),
+        height: fields.integer({ label: "Height on desktop (px)", defaultValue: 513 }),
+      }),
+    },
+    slideshow: {
+      label: "Slideshow",
+      schema: fields.object({
+        autoplaySeconds: fields.integer({ label: "Seconds per slide (0 = no autoplay)", defaultValue: 5 }),
+        slides: fields.array(
+          fields.object({
+            image: imageField("Image", "slideshow"),
+            mobileImage: imageField("Mobile image (optional)", "slideshow"),
+            alt: fields.text({ label: "Image description (for accessibility)" }),
+            link: fields.text({ label: "Link (optional)" }),
+          }),
+          { label: "Slides", itemLabel: (p) => p.fields.alt.value || "Slide" },
+        ),
+      }),
+    },
+    featuredText: {
+      label: "Section title",
+      schema: fields.object({
+        heading: fields.text({ label: "Title" }),
+        text: fields.text({ label: "Text under the title (optional)", multiline: true }),
+        background,
+      }),
+    },
+    richText: {
+      label: "Text",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        body: richText("Text", "sections"),
+        align: fields.select({
+          label: "Alignment",
+          options: [
+            { label: "Left", value: "left" },
+            { label: "Centre", value: "center" },
+          ],
+          defaultValue: "left",
+        }),
+        background,
+      }),
+    },
+    imageWithText: {
+      label: "Image with text",
+      schema: fields.object({
+        image: imageField("Image", "sections"),
+        imagePosition: fields.select({
+          label: "Image position",
+          options: [
+            { label: "Left", value: "left" },
+            { label: "Right", value: "right" },
+          ],
+          defaultValue: "right",
+        }),
+        heading: fields.text({ label: "Heading" }),
+        body: richText("Text", "sections"),
+        ...buttonFields,
+        background,
+      }),
+    },
+    button: {
+      label: "Button",
+      schema: fields.object({
+        label: fields.text({ label: "Label", validation: { isRequired: true } }),
+        href: fields.text({ label: "Link", validation: { isRequired: true } }),
+        size: fields.select({
+          label: "Size",
+          options: [
+            { label: "Normal", value: "normal" },
+            { label: "Small", value: "small" },
+          ],
+          defaultValue: "normal",
+        }),
+      }),
+    },
+    featuredCollection: {
+      label: "Featured collection (carousel)",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading (defaults to the collection title)" }),
+        collection: fields.relationship({ label: "Collection", collection: "collections" }),
+        limit: fields.integer({ label: "Number of services to show", defaultValue: 8 }),
+        background,
+      }),
+    },
+    collectionList: {
+      label: "Collection list",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        style: fields.select({
+          label: "Style",
+          options: [
+            { label: "Small thumbnails in a row", value: "thumbnails" },
+            { label: "Large tiles (3 per row)", value: "tiles" },
+          ],
+          defaultValue: "thumbnails",
+        }),
+        collections: fields.multiRelationship({ label: "Collections", collection: "collections" }),
+        background,
+      }),
+    },
+    featuredBlog: {
+      label: "Featured blog posts",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        blog: fields.relationship({ label: "Blog", collection: "blogs" }),
+        limit: fields.integer({ label: "Number of posts to show", defaultValue: 3 }),
+        background,
+      }),
+    },
+    testimonials: {
+      label: "Testimonials (carousel)",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        buttonLabel: fields.text({ label: "Button label (optional)", defaultValue: "Leave a Review" }),
+        buttonLink: fields.text({ label: "Button link (optional)" }),
+        items: fields.array(
+          fields.object({
+            photo: imageField("Photo", "testimonials"),
+            name: fields.text({ label: "Name" }),
+            company: fields.text({ label: "Company" }),
+            quote: fields.text({ label: "Quote", multiline: true }),
+          }),
+          { label: "Testimonials", itemLabel: (p) => p.fields.name.value || "Testimonial" },
+        ),
+      }),
+    },
+    video: {
+      label: "YouTube video",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        youtubeUrl: fields.url({ label: "YouTube URL" }),
+        ...buttonFields,
+      }),
+    },
+    videoFile: {
+      label: "Uploaded video (MP4)",
+      schema: fields.object({
+        src: fields.file({
+          label: "Video file (MP4, under 25 MB)",
+          directory: "public/videos",
+          publicPath: "/videos/",
+        }),
+        autoplay: fields.checkbox({ label: "Play automatically (muted, looping)", defaultValue: true }),
+      }),
+    },
+    videoGrid: {
+      label: "YouTube video grid",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        style: fields.select({
+          label: "Style",
+          options: [
+            { label: "Cards with a brown title bar", value: "cards" },
+            { label: "Plain videos", value: "plain" },
+          ],
+          defaultValue: "cards",
+        }),
+        columns: fields.integer({ label: "Videos per row", defaultValue: 4 }),
+        videos: fields.array(
+          fields.object({
+            title: fields.text({ label: "Title" }),
+            youtubeUrl: fields.url({ label: "YouTube URL" }),
+          }),
+          { label: "Videos", itemLabel: (p) => p.fields.title.value || "Video" },
+        ),
+      }),
+    },
+    logoGrid: {
+      label: "Logos (clients)",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        layout: fields.select({
+          label: "Layout",
+          options: [
+            { label: "Carousel", value: "carousel" },
+            { label: "Grid", value: "grid" },
+          ],
+          defaultValue: "carousel",
+        }),
+        autoplaySeconds: fields.integer({ label: "Carousel: seconds per move (0 = off)", defaultValue: 8 }),
+        logos: fields.array(
+          fields.object({
+            image: imageField("Logo", "logos"),
+            name: fields.text({ label: "Name (used as alt text)" }),
+            link: fields.text({ label: "Link (optional)" }),
+          }),
+          { label: "Logos", itemLabel: (p) => p.fields.name.value || "Logo" },
+        ),
+      }),
+    },
+    team: {
+      label: "Team members",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        members: fields.array(
+          fields.object({
+            photo: imageField("Photo", "team"),
+            name: fields.text({ label: "Name" }),
+            role: fields.text({ label: "Role" }),
+            bio: fields.text({ label: "Bio", multiline: true }),
+            linkedin: fields.url({ label: "LinkedIn URL" }),
+          }),
+          { label: "Members", itemLabel: (p) => p.fields.name.value || "Member" },
+        ),
+      }),
+    },
+    accordion: {
+      label: "Accordion (claims / FAQ)",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        items: fields.array(
+          fields.object({
+            title: fields.text({ label: "Row title", validation: { isRequired: true } }),
+            highlight: fields.text({ label: "Bold line (e.g. claim wording)" }),
+            body: fields.text({ label: "Text", multiline: true }),
+            linkLabel: fields.text({ label: "Link label" }),
+            linkHref: fields.text({ label: "Link" }),
+          }),
+          { label: "Rows", itemLabel: (p) => p.fields.title.value || "Row" },
+        ),
+      }),
+    },
+    map: {
+      label: "Google Map",
+      schema: fields.object({
+        embedUrl: fields.url({
+          label: "Google Maps embed URL",
+          description: "Google Maps → Share → Embed a map → copy the src=\"…\" address.",
+        }),
+        height: fields.integer({ label: "Height (px)", defaultValue: 450 }),
+      }),
+    },
+    form: {
+      label: "Form",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        formId: fields.select({
+          label: "Which form",
+          options: [
+            { label: "Contact", value: "contact" },
+            { label: "Download brochure", value: "brochure" },
+            { label: "Volunteer", value: "volunteer" },
+            { label: "Pledge with us", value: "pledge" },
+            { label: "Clients enquiry", value: "clients" },
+          ],
+          defaultValue: "contact",
+        }),
+      }),
+    },
+  },
+  { label: "Sections" },
+);

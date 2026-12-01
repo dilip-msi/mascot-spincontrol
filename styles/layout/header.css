@@ -1,0 +1,244 @@
+/* Site header: logo, desktop menu with dropdowns, mobile drawer. */
+
+.announcement-bar {
+  background: var(--color-brand);
+  color: #fff;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+  padding: 10px 16px;
+}
+
+.announcement-bar__inner {
+  margin-inline: auto;
+}
+
+.site-header {
+  background: var(--color-light);
+  padding: 10px var(--section-x) 0;
+}
+
+.site-header__inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  min-height: 86px;
+}
+
+.site-header__logo {
+  padding: 8px;
+  margin-top: -4px;
+}
+
+.site-header__logo img {
+  width: var(--logo-width, 163px);
+}
+
+/* Same width as the live search + account icon group, so the menu centres identically. */
+.site-header__icons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  align-items: center;
+  min-width: 84px;
+}
+
+.site-header__icons svg {
+  width: 22px;
+  height: 22px;
+}
+
+.site-header__burger {
+  display: none;
+  background: none;
+  border: 0;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.site-menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-nav);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.site-menu > li {
+  position: relative;
+}
+
+.site-menu > li > a,
+.site-menu > li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 15px 10px;
+  cursor: pointer;
+}
+
+.site-menu__chevron {
+  width: 10px;
+  height: 10px;
+}
+
+.site-submenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 50;
+  min-width: 269px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  border: 1px solid var(--color-dropdown-border);
+  font-weight: 400;
+  color: var(--color-menu-sub);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease-out 0.15s,
+    visibility 0.3s ease-out 0.15s;
+}
+
+.site-menu > li:hover > .site-submenu,
+.site-menu > li:focus-within > .site-submenu {
+  opacity: 1;
+  visibility: visible;
+}
+
+.site-submenu a {
+  display: block;
+  padding: 15px 10px;
+}
+
+@media (max-width: 1023px) {
+  .site-header__nav {
+    display: none;
+  }
+
+  .site-header__inner {
+    grid-template-columns: 40px 1fr 40px;
+    min-height: 100px;
+  }
+
+  .site-header__logo {
+    justify-self: center;
+  }
+
+  .site-header__logo img {
+    width: 128px;
+  }
+
+  /* The desktop-only spacer width would overflow the 40px mobile column. */
+  .site-header__icons {
+    min-width: 0;
+  }
+
+  .site-header__burger {
+    display: block;
+  }
+}
+
+/* Mobile drawer */
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.mobile-drawer__overlay {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.mobile-drawer__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 80%;
+  max-width: 400px;
+  background: #fff;
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform 0.2s var(--ease-standard);
+  font-family: var(--font-nav);
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.mobile-drawer[data-open="true"] {
+  pointer-events: auto;
+}
+
+.mobile-drawer[data-open="true"] .mobile-drawer__overlay {
+  opacity: 0.5;
+}
+
+.mobile-drawer[data-open="true"] .mobile-drawer__panel {
+  transform: translateX(0);
+  transition: transform 0.4s ease-out;
+}
+
+.mobile-drawer__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.mobile-drawer__close {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.mobile-drawer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-drawer__item {
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.mobile-drawer__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.mobile-drawer__sub {
+  margin: 0 16px 16px !important;
+  border: 1px solid var(--color-hairline);
+}
+
+.mobile-drawer__sub a {
+  display: block;
+  padding: 12px 16px;
+}

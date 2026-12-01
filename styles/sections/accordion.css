@@ -1,0 +1,55 @@
+/* Section: accordion (claims / FAQ). */
+
+.accordion {
+  border-top: 1px solid var(--color-hairline);
+}
+
+.accordion details {
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.accordion summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion summary svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease-out;
+}
+
+.accordion details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.accordion__body {
+  padding: 0 0 24px;
+}
+
+.accordion__highlight {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.accordion__body p {
+  margin: 0 0 12px;
+  white-space: pre-line;
+}
+
+.accordion__body a {
+  text-decoration: underline;
+}

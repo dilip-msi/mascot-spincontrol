@@ -1,0 +1,54 @@
+/* Page containers and section spacing. */
+
+.section {
+  padding: var(--section-y) var(--section-x);
+}
+
+.section--light {
+  background: var(--color-light);
+}
+
+.container {
+  max-width: var(--max-large);
+  margin-inline: auto;
+}
+
+/* Collection grids run wider than text content: 4 × 308px cards + gaps. */
+.container--wide {
+  max-width: 1328px;
+  margin-inline: auto;
+}
+
+.container--medium {
+  max-width: var(--max-medium);
+  margin-inline: auto;
+}
+
+.container--small {
+  max-width: var(--max-small);
+  margin-inline: auto;
+}
+
+/* Live sections: heading top sits 65px into the section, content 25px below it. */
+.section-heading {
+  font-size: 28px;
+  line-height: 35px;
+  text-align: center;
+  margin-top: -7px;
+  margin-bottom: 25px;
+}
+
+@media (max-width: 767px) {
+  .section-heading {
+    font-size: 24px;
+    line-height: 30px;
+    margin-bottom: 16px;
+  }
+}
+
+.page-title {
+  font-size: 28px;
+  line-height: 35px;
+  text-align: center;
+  margin-bottom: 25px;
+}

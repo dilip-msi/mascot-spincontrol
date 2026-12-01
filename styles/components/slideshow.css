@@ -1,0 +1,68 @@
+/* Homepage banner slideshow. */
+
+.slideshow {
+  position: relative;
+  overflow: hidden;
+}
+
+.slideshow__track {
+  display: flex;
+  transition: transform 1s ease-out;
+}
+
+.slideshow__slide {
+  flex: 0 0 100%;
+}
+
+.slideshow__slide img {
+  width: 100%;
+  aspect-ratio: 1425 / 513;
+  object-fit: cover;
+}
+
+@media (max-width: 767px) {
+  .slideshow__slide picture img {
+    aspect-ratio: 1;
+  }
+}
+
+.slideshow__dots {
+  position: absolute;
+  right: 32px;
+  bottom: 32px;
+  display: flex;
+  gap: 8px;
+}
+
+.slideshow__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: #fff;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.slideshow__dot[aria-current="true"] {
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .slideshow__dots {
+    position: static;
+    justify-content: center;
+    padding: 12px 0;
+  }
+
+  .slideshow__dot {
+    background: #000;
+    opacity: 0.3;
+  }
+
+  .slideshow__dot[aria-current="true"] {
+    opacity: 1;
+  }
+}

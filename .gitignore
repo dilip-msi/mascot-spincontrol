@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# cloudflare / opennext
+/.open-next/
+/.wrangler/
+.dev.vars*
+
+
+# local browser screenshots
+/.playwright-mcp/
+
+# reference captures of the live Shopify site (screenshots, raw HTML/JSON); kept locally, not part of the site
+/design-reference/
+

@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components ("use cache") is deliberately OFF: the Cloudflare adapter
+  // cannot yet serve its cache from free static assets (requests hang with
+  // "Composable cache is not supported in static assets incremental cache").
+  // Pages use classic static generation instead (generateStaticParams +
+  // dynamicParams = false). Revisit when opennextjs-cloudflare supports it:
+  // https://github.com/opennextjs/opennextjs-cloudflare/pull/1318
   turbopack: {
     rules: {
       "*.css": {
@@ -12,6 +16,33 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  experimental: {
+    // Styled 404 for unmatched URLs: needed because the site and the CMS admin
+    // have separate root layouts (app/global-not-found.tsx).
+    globalNotFound: true,
+  },
+  images: {
+    // Cloudflare's image-resizing binding is billed beyond its free allowance;
+    // images are served as uploaded (sized correctly when imported).
+    unoptimized: true,
+  },
+  async redirects() {
+    // Shopify-only URLs that have no equivalent on the new site.
+    return [
+      { source: "/cart", destination: "/pages/contact", permanent: true },
+      { source: "/cart/:path*", destination: "/pages/contact", permanent: true },
+      { source: "/checkout", destination: "/pages/contact", permanent: true },
+      { source: "/checkouts/:path*", destination: "/pages/contact", permanent: true },
+      { source: "/account", destination: "/", permanent: true },
+      { source: "/account/:path*", destination: "/", permanent: true },
+      { source: "/collections", destination: "/pages/product-testing", permanent: true },
+      { source: "/collections/all", destination: "/pages/product-testing", permanent: true },
+      { source: "/blogs", destination: "/blogs/latest-posts", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
+
+// Gives `next dev` access to Cloudflare bindings (env vars, etc.).
+initOpenNextCloudflareForDev();

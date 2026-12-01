@@ -1,0 +1,34 @@
+/* Breadcrumb trails. */
+
+.breadcrumb {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.breadcrumb li + li::before {
+  content: "›";
+  margin-right: 6px;
+}
+
+.breadcrumb--theme {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 13px;
+  line-height: 28px;
+  margin-bottom: 9px;
+}
+
+.breadcrumb--theme li + li::before {
+  content: "•";
+}
+
+.breadcrumb--theme a {
+  text-decoration: underline;
+}

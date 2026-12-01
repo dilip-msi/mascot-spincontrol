@@ -1,0 +1,97 @@
+/* Section: testimonials (replaces the Reputon app). */
+
+/*
+ * Reputon testimonial widget, rebuilt natively. Measured on the live site:
+ * cards 357px wide with 25px gaps, 16px padding, 20px radius.
+ * The widget asks for "Manrope" but never loads it, so visitors see the
+ * system sans-serif (Arial on Windows). Same declaration, same result here.
+ */
+.testimonials {
+  max-width: 1121px;
+  margin-inline: auto;
+  padding: 28px 0 36px;
+  font-family: Manrope, sans-serif;
+}
+
+@media (max-width: 767px) {
+  /* Inset the cards so the outside arrows stay on screen. */
+  .testimonials {
+    padding-inline: 36px;
+  }
+}
+
+.testimonial-card {
+  margin: 0;
+  background: #f5f5f5;
+  border-radius: 20px;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 18.9px;
+  color: #343434;
+  height: 100%;
+}
+
+.testimonial-card__person {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.testimonial-card__person img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.testimonial-card__name {
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 16.2px;
+  color: #1c1c1c;
+}
+
+.testimonial-card__company {
+  font-size: 12px;
+  line-height: 16.2px;
+  color: #484848;
+}
+
+.testimonials__review {
+  display: inline-flex;
+  align-items: center;
+  height: 45px;
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  color: #343434;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.testimonial-card__quote[data-clamped="true"] {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.testimonial-card__quote {
+  margin: 0;
+}
+
+.testimonial-card__more {
+  display: block;
+  margin-top: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 16.1px;
+  font-weight: 500;
+  color: #7e808b;
+  text-decoration: underline;
+  cursor: pointer;
+}

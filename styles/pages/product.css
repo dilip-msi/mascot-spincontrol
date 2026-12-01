@@ -1,0 +1,38 @@
+/* Service page (/products/[handle]). */
+
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 808px) minmax(0, 360px);
+  gap: 32px;
+  max-width: var(--max-large);
+  margin-inline: auto;
+  align-items: start;
+}
+
+.product__media img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.product__media img + img {
+  margin-top: 16px;
+}
+
+.product__title {
+  font-size: 28px;
+  line-height: 35px;
+  margin-bottom: 25px;
+}
+
+.product__description {
+  margin-top: 28px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@media (max-width: 767px) {
+  .product {
+    grid-template-columns: 1fr;
+  }
+}

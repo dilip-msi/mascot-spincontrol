@@ -1,0 +1,62 @@
+/* Formatted text written in the CMS (Markdoc). */
+
+.rich-text p {
+  margin: 0 0 24px;
+}
+
+.rich-text p:last-child {
+  margin-bottom: 0;
+}
+
+.rich-text a {
+  text-decoration: underline;
+}
+
+.rich-text a:hover {
+  color: var(--color-body-light);
+}
+
+.rich-text h2,
+.rich-text h3,
+.rich-text h4,
+.rich-text h5,
+.rich-text h6 {
+  margin: 32px 0 12px;
+}
+
+.rich-text h2 {
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.rich-text h3 {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.rich-text h4,
+.rich-text h5,
+.rich-text h6 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  font-family: var(--font-body);
+}
+
+.rich-text ul,
+.rich-text ol {
+  margin: 0 0 24px;
+  padding-left: 24px;
+}
+
+.rich-text ul {
+  list-style: disc;
+}
+
+.rich-text ol {
+  list-style: decimal;
+}
+
+.rich-text img {
+  margin: 24px auto;
+}

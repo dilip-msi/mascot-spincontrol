@@ -1,0 +1,48 @@
+logo: "/images/brand/logo.png"
+logoAlt: "Mascot Spincontrol India Pvt Ltd"
+logoWidth: 163
+menu:
+  - label: "Home"
+    href: "/"
+    children: []
+  - label: "Marketing Claims"
+    href: ""
+    children:
+      - label: "Dermatologically Tested (In-Vivo)"
+        href: "/pages/safety-tests-in-vivo"
+      - label: "Hair (In-Vivo/In-Vitro)"
+        href: "/pages/hair-in-vivo-in-vitro"
+      - label: "SPF (In-Vitro)"
+        href: "/pages/spf-in-vitro"
+      - label: "Face (In-Vivo)"
+        href: "/pages/face-in-vivo"
+      - label: "Make-Up (In-Vivo)"
+        href: "/pages/make-up-in-vivo"
+      - label: "Body (In-Vivo)"
+        href: "/pages/body-in-vivo"
+      - label: "Consumer Market Research"
+        href: "/pages/consumer-market-research"
+  - label: "Turnkey Advice"
+    href: "/pages/turnkey-advise"
+    children: []
+  - label: "Pledge With Us"
+    href: "/pages/pledge-with-us"
+    children: []
+  - label: "Blogs"
+    href: "/blogs/latest-posts"
+    children: []
+  - label: "About Us"
+    href: "/pages/about-us"
+    children:
+      - label: "Who Are We"
+        href: "/pages/about-us"
+      - label: "Our Team"
+        href: "/pages/teams"
+      - label: "Our Videos"
+        href: "/pages/our-video"
+  - label: "Careers"
+    href: "/pages/careers"
+    children: []
+  - label: "Contact Us"
+    href: "/pages/contact"
+    children: []
