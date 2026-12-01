@@ -1,39 +1,201 @@
 @import "tailwindcss";
 
 /*
- * Site stylesheet entry point. Each file covers one area of the site.
- * Order matters: later files override earlier ones, as in the original
- * single stylesheet, so add new files in the matching place.
+ * Site styles. Components are styled with Tailwind utility classes in their JSX
+ * (shared class lists live in components/ui/styles.ts). This file holds only:
+ *   1. design tokens (@theme), matched to the live Shopify theme (Blockshop 9.0.0);
+ *   2. element defaults (@layer base);
+ *   3. the CMS rich-text styles (@layer components), for editor-written HTML
+ *      that cannot carry utility classes.
  */
-@import "./foundation/tokens.css";
-@import "./foundation/base.css";
-@import "./foundation/layout.css";
-@import "./foundation/buttons.css";
-@import "./foundation/rich-text.css";
-@import "./layout/header.css";
-@import "./layout/footer.css";
-@import "./components/breadcrumbs.css";
-@import "./components/cards.css";
-@import "./components/carousel.css";
-@import "./components/slideshow.css";
-@import "./sections/hero-banner.css";
-@import "./sections/page-header.css";
-@import "./sections/title-band.css";
-@import "./sections/rich-text.css";
-@import "./sections/image-with-text.css";
-@import "./sections/collection-list.css";
-@import "./sections/testimonials.css";
-@import "./sections/video.css";
-@import "./sections/video-grid.css";
-@import "./sections/logos.css";
-@import "./sections/team.css";
-@import "./sections/job-list.css";
-@import "./sections/accordion.css";
-@import "./sections/map.css";
-@import "./pages/product.css";
-@import "./pages/article.css";
-@import "./pages/job.css";
-@import "./pages/search.css";
-@import "./components/forms.css";
-@import "./pages/not-found.css";
-@import "./utilities.css";
+
+/* -------------------------------------------------------------- tokens -- */
+
+@theme {
+  --color-brand: #7e481c; /* announcement bar, footer, primary buttons */
+  --color-accent: #ab7033; /* "Inquire Now" */
+  --color-light: #efefef; /* header + light sections */
+  --color-panel: #f7f7f7;
+  --color-body-light: #303030;
+  --color-menu-sub: #313131;
+  --color-hairline: #eaeaea;
+  --color-dropdown-border: #d1d1d1;
+  --color-ink: #3a3a3a; /* careers pages */
+
+  /* Content widths. */
+  --container-page: 1200px;
+  --container-wide: 1328px; /* collection grids: 4 × 308px cards + gaps */
+  --container-medium: 1000px;
+  --container-small: 800px;
+  --container-narrow: 650px;
+
+  /* Breakpoints: md (768) and lg (1024) are the live theme's; xs and wide are
+     used by the video gallery. */
+  --breakpoint-xs: 35rem; /* 560px */
+  --breakpoint-wide: 68.75rem; /* 1100px */
+
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-standard: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
+/* Fonts come from next/font (CSS variables set on <html> in the layouts). */
+@theme {
+  --font-heading: var(--font-montserrat), sans-serif;
+  --font-body: var(--font-nunito-sans), sans-serif;
+  --font-nav: var(--font-work-sans), sans-serif;
+}
+
+/* ---------------------------------------------------------------- base -- */
+
+@layer base {
+  /* Section spacing, used by the `section` class list. */
+  :root {
+    --section-y: 32px;
+    --section-x: 16px;
+
+    @variant md {
+      --section-y: 72px;
+      --section-x: 48px;
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Live theme: 15px / 22.5px body text on phones, 16px / 24px from 768px. */
+  body {
+    margin: 0;
+    background: #fff;
+    color: #000;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 22.5px;
+
+    @variant md {
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: 0.7px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* ---------------------------------------------------------- components -- */
+
+@layer components {
+  /* Formatted text written in the CMS (Markdoc). Add `rich-text--wide` for a
+     blank line between paragraphs (live pages written with double breaks). */
+  .rich-text {
+    & p {
+      margin: 0 0 22.5px;
+
+      @variant md {
+        margin-bottom: 24px;
+      }
+    }
+
+    & p:last-child {
+      margin-bottom: 0;
+    }
+
+    & a {
+      text-decoration: underline;
+
+      &:hover {
+        color: var(--color-body-light);
+      }
+    }
+
+    & :is(h2, h3, h4, h5, h6) {
+      margin: 32px 0 12px;
+    }
+
+    & h2 {
+      font-size: 24px;
+      line-height: 30px;
+    }
+
+    & h3 {
+      font-size: 20px;
+      line-height: 26px;
+    }
+
+    & :is(h4, h5) {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 700;
+    }
+
+    /* Live theme h6 (About Us): Montserrat 20px; text starts one blank line below. */
+    & h6 {
+      margin: -5px 0 18.5px;
+      font-size: 18px;
+      line-height: 24px;
+      letter-spacing: 0.5px;
+
+      @variant md {
+        margin-bottom: 18.33px;
+        font-size: 20px;
+        line-height: 26.67px;
+      }
+    }
+
+    & :is(ul, ol) {
+      margin: 0 0 24px;
+      padding-left: 24px;
+    }
+
+    & ul {
+      list-style: disc;
+    }
+
+    & ol {
+      list-style: decimal;
+    }
+
+    & img {
+      margin: 24px auto;
+    }
+  }
+
+  .rich-text--wide p {
+    margin-bottom: 45px;
+
+    @variant md {
+      margin-bottom: 48px;
+    }
+  }
+
+  .rich-text--wide p:last-child {
+    margin-bottom: 0;
+  }
+}

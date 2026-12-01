@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArticleCard } from "@/components/cards/article-card";
+import { articleGrid, button, buttonRow, container, sectionHeading } from "@/components/ui/styles";
 import { getLatestArticles } from "@/lib/content";
+import { cn } from "@/lib/cn";
 import { num, sectionClass, str, type SectionProps } from "./utils";
 
 /** Latest posts from one blog, with a "View more" button. */
@@ -10,18 +12,18 @@ export async function FeaturedBlogSection({ value: v }: SectionProps) {
   const articles = await getLatestArticles(blog, num(v.limit, 3));
   return (
     <section className={sectionClass(v)}>
-      <div className="container">
+      <div className={container}>
         {heading ? (
-          <h2 className="section-heading">{blog ? <Link href={`/blogs/${blog}`}>{heading}</Link> : heading}</h2>
+          <h2 className={sectionHeading}>{blog ? <Link href={`/blogs/${blog}`}>{heading}</Link> : heading}</h2>
         ) : null}
-        <div className="article-grid">
+        <div className={articleGrid}>
           {articles.map((a) => (
             <ArticleCard key={a.slug} article={a} />
           ))}
         </div>
         {blog ? (
-          <div className="button-row" style={{ marginTop: 33 }}>
-            <Link href={`/blogs/${blog}`} className="button">
+          <div className={cn(buttonRow, "mt-[33px]")}>
+            <Link href={`/blogs/${blog}`} className={button}>
               View more
             </Link>
           </div>

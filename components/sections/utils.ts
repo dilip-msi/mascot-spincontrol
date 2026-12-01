@@ -6,6 +6,8 @@
  */
 
 import type { Crumb } from "@/components/ui/breadcrumbs";
+import { section, sectionLight } from "@/components/ui/styles";
+import { cn } from "@/lib/cn";
 
 export type Row = Record<string, unknown>;
 
@@ -26,5 +28,5 @@ export const num = (v: unknown, fallback: number) => (typeof v === "number" ? v 
 
 export const rows = (v: unknown) => (Array.isArray(v) ? (v as Row[]) : []);
 
-/** Section class for the CMS "Background" option (white / light grey). */
-export const sectionClass = (v: Row) => (v.background === "light" ? "section section--light" : "section");
+/** Section classes for the CMS "Background" option (white / light grey). */
+export const sectionClass = (v: Row) => cn(section, v.background === "light" && sectionLight);

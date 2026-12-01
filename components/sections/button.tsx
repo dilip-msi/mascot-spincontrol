@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { button, buttonRow, buttonSmall, flushBottom, section } from "@/components/ui/styles";
+import { cn } from "@/lib/cn";
 import { str, type SectionProps } from "./utils";
 
 /** A single centred button. */
@@ -7,16 +9,16 @@ export function ButtonSection({ value: v }: SectionProps) {
   const spaceAbove = v.spaceAbove !== false;
   return (
     <div
-      className="section button-row"
-      style={{
-        paddingTop: spaceAbove ? 68 : 0,
+      className={cn(
+        section,
+        buttonRow,
         // Without space above, the live button also absorbs the 4px text trim of the section above.
-        marginTop: spaceAbove ? undefined : -7,
-        paddingBottom: v.spaceBelow === true ? "var(--section-y)" : 0,
-        marginBottom: -4,
-      }}
+        spaceAbove ? "pt-[68px]" : "-mt-[7px] pt-0",
+        v.spaceBelow !== true && flushBottom,
+        "-mb-1",
+      )}
     >
-      <Link href={str(v.href) ?? "/"} className={v.size === "small" ? "button button--small" : "button"}>
+      <Link href={str(v.href) ?? "/"} className={v.size === "small" ? cn(button, buttonSmall) : button}>
         {str(v.label)}
       </Link>
     </div>

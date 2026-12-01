@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/cn";
 import { ChevronDown, CloseIcon, MenuIcon } from "@/components/ui/icons";
 
 export type MenuItem = {
@@ -10,6 +11,9 @@ export type MenuItem = {
   href: string;
   children: readonly { label: string; href: string }[];
 };
+
+/** A full-width drawer row: a link, or the button that opens a sub-menu. */
+const row = "flex w-full cursor-pointer items-center justify-between p-4 text-left uppercase";
 
 /** Hamburger button + left off-canvas drawer with accordion sub-menus (≤1023px). */
 export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
@@ -39,7 +43,7 @@ export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
     <>
       <button
         type="button"
-        className="site-header__burger"
+        className="block cursor-pointer p-1 lg:hidden"
         aria-label="Open menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -47,16 +51,31 @@ export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
         <MenuIcon width={24} height={24} />
       </button>
 
-      <div className="mobile-drawer" data-open={open} aria-hidden={!open}>
-        <div className="mobile-drawer__overlay" onClick={() => setOpen(false)} />
-        <nav className="mobile-drawer__panel" aria-label="Mobile">
-          <div className="mobile-drawer__top">
+      <div
+        className="group/drawer pointer-events-none fixed inset-0 z-100 data-[open=true]:pointer-events-auto"
+        data-open={open}
+        aria-hidden={!open}
+      >
+        <div
+          className="absolute inset-0 bg-black opacity-0 transition-[opacity] duration-800 ease-[ease] group-data-[open=true]/drawer:opacity-50"
+          onClick={() => setOpen(false)}
+        />
+        <nav
+          className={cn(
+            "absolute inset-y-0 left-0 w-[80%] max-w-[400px] overflow-y-auto bg-white font-nav text-[13px] uppercase",
+            // Slides in over 0.4s, out over 0.2s.
+            "[transform:translateX(-100%)] transition-[transform] duration-200 ease-standard",
+            "group-data-[open=true]/drawer:[transform:translateX(0)] group-data-[open=true]/drawer:duration-400 group-data-[open=true]/drawer:ease-[ease-out]",
+          )}
+          aria-label="Mobile"
+        >
+          <div className="flex items-center justify-between border-b border-hairline p-4">
             <Link href="/search" tabIndex={open ? 0 : -1}>
               Search
             </Link>
             <button
               type="button"
-              className="mobile-drawer__close"
+              className="cursor-pointer p-1"
               aria-label="Close menu"
               tabIndex={open ? 0 : -1}
               onClick={() => setOpen(false)}
@@ -66,12 +85,12 @@ export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
           </div>
           <ul>
             {menu.map((item, i) => (
-              <li key={i} className="mobile-drawer__item">
+              <li key={i} className="border-b border-hairline">
                 {item.children.length > 0 ? (
                   <>
                     <button
                       type="button"
-                      className="mobile-drawer__row"
+                      className={row}
                       aria-expanded={expanded === i}
                       tabIndex={open ? 0 : -1}
                       onClick={() => setExpanded(expanded === i ? null : i)}
@@ -80,21 +99,23 @@ export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
                       <ChevronDown
                         width={12}
                         height={12}
-                        style={{ transform: expanded === i ? "rotate(180deg)" : undefined }}
+                        className={expanded === i ? "[transform:rotate(180deg)]" : undefined}
                       />
                     </button>
                     {expanded === i ? (
-                      <ul className="mobile-drawer__sub">
+                      <ul className="mx-4 mb-4 border border-hairline">
                         {item.children.map((child, j) => (
                           <li key={j}>
-                            <Link href={child.href}>{child.label}</Link>
+                            <Link href={child.href} className="block px-4 py-3">
+                              {child.label}
+                            </Link>
                           </li>
                         ))}
                       </ul>
                     ) : null}
                   </>
                 ) : (
-                  <Link href={item.href || "/"} className="mobile-drawer__row" tabIndex={open ? 0 : -1}>
+                  <Link href={item.href || "/"} className={row} tabIndex={open ? 0 : -1}>
                     {item.label}
                   </Link>
                 )}

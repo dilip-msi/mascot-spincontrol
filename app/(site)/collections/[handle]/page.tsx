@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { RichText } from "@/components/ui/rich-text";
 import { ServiceCard } from "@/components/cards/service-card";
+import { cardGrid, containerWide, section, sectionHeading, visuallyHidden } from "@/components/ui/styles";
+import { cn } from "@/lib/cn";
 import { getCollection, getCollectionSlugs } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
@@ -26,22 +28,23 @@ export default async function CollectionPage({ params }: PageProps<"/collections
   if (!collection) notFound();
 
   return (
-    <section className="section">
-      <div className="container--wide">
-        {/* The live theme shows this fixed heading above every collection. */}
-        <p className="section-heading" style={{ textTransform: "uppercase", fontFamily: "var(--font-heading)", marginBottom: 48 }}>
+    <section className={section}>
+      <div className={containerWide}>
+        {/* The live theme shows this fixed heading above every collection. As a <p>
+            it has no heading letter-spacing on desktop. */}
+        <p className={cn(sectionHeading, "mb-12 font-heading uppercase md:mb-12 md:tracking-[normal]")}>
           Marketing Claims
         </p>
         <Breadcrumbs
           items={[{ label: "Home", href: "/" }, { label: "Product Testing", href: "/collections/product-testing" }, { label: collection.title }]}
         />
-        <h1 className="visually-hidden">{collection.title}</h1>
+        <h1 className={visuallyHidden}>{collection.title}</h1>
         {collection.description ? (
-          <div className="rich-text" style={{ marginBottom: 32 }}>
+          <div className="rich-text mb-8">
             <RichText content={collection.description} />
           </div>
         ) : null}
-        <div className="card-grid">
+        <div className={cardGrid}>
           {collection.services.map((s) => (
             <ServiceCard key={s.slug} service={s} />
           ))}

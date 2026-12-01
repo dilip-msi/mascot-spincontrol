@@ -4,8 +4,17 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { RichText } from "@/components/ui/rich-text";
 import { ServiceCard } from "@/components/cards/service-card";
+import { button, buttonInquire, cardGrid, container, section, sectionHeading } from "@/components/ui/styles";
+import { cn } from "@/lib/cn";
 import { getRelatedServices, getService, getServiceSlugs } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+
+/** Image column and an info column; stacked on phones. */
+const productGrid =
+  "mx-auto grid max-w-page grid-cols-[1fr] items-start gap-8 md:grid-cols-[minmax(0,808px)_minmax(0,360px)]";
+
+// Phones keep the 13px button text: the old `.button` phone rule outranked `.button--inquire`.
+const inquireButton = cn(button, buttonInquire, "text-[13px]");
 
 // Only the handles that exist in the CMS are built; any other URL is a 404.
 export const dynamicParams = false;
@@ -34,12 +43,18 @@ export default async function ServicePage({ params }: PageProps<"/products/[hand
 
   return (
     <>
-      <section className="section">
-        <div className="product">
-          <div className="product__media">
+      <section className={section}>
+        <div className={productGrid}>
+          <div>
             {images.map((src, i) => (
               // eslint-disable-next-line @next/next/no-img-element -- images are pre-sized at import
-              <img key={i} src={src} alt={i === 0 ? service.title : ""} fetchPriority={i === 0 ? "high" : undefined} />
+              <img
+                key={i}
+                src={src}
+                alt={i === 0 ? service.title : ""}
+                fetchPriority={i === 0 ? "high" : undefined}
+                className={cn("aspect-square w-full object-cover", i > 0 && "mt-4")}
+              />
             ))}
           </div>
           <div>
@@ -47,12 +62,12 @@ export default async function ServicePage({ params }: PageProps<"/products/[hand
               variant="theme"
               items={[{ label: "Home", href: "/" }, { label: "Products", href: "/pages/product-testing" }, { label: service.title }]}
             />
-            <h1 className="product__title">{service.title}</h1>
+            <h1 className="mb-[25px] text-[28px] leading-[35px]">{service.title}</h1>
             {/* Replaces Shopify's quote app: sends the visitor to the contact form. */}
-            <Link href={`/pages/contact?service=${encodeURIComponent(service.title)}`} className="button button--inquire">
+            <Link href={`/pages/contact?service=${encodeURIComponent(service.title)}`} className={inquireButton}>
               Inquire Now
             </Link>
-            <div className="product__description rich-text">
+            <div className="rich-text mt-[28px] text-[16px] leading-[24px]">
               <RichText content={service.body} />
             </div>
           </div>
@@ -60,10 +75,10 @@ export default async function ServicePage({ params }: PageProps<"/products/[hand
       </section>
 
       {related.length > 0 ? (
-        <section className="section">
-          <div className="container">
-            <h2 className="section-heading">You may also like</h2>
-            <div className="card-grid">
+        <section className={section}>
+          <div className={container}>
+            <h2 className={sectionHeading}>You may also like</h2>
+            <div className={cardGrid}>
               {related.map((s) => (
                 <ServiceCard key={s.slug} service={s} />
               ))}

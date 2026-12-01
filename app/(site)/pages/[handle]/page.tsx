@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
 import { RichText } from "@/components/ui/rich-text";
 import { hasPageHeader, Sections } from "@/components/sections";
+import { container, pageCrumbs, pageTitle, section, visuallyHidden } from "@/components/ui/styles";
+import { cn } from "@/lib/cn";
 import { getPage, getPageSlugs } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
@@ -44,8 +46,8 @@ export default async function ContentPage({ params }: PageProps<"/pages/[handle]
       <>
         <Sections blocks={page.sections} context={context} />
         {hasBody ? (
-          <section className="section">
-            <div className="container">
+          <section className={section}>
+            <div className={container}>
               <RichText content={page.body} />
             </div>
           </section>
@@ -58,12 +60,12 @@ export default async function ContentPage({ params }: PageProps<"/pages/[handle]
     <>
       {before ? <Sections blocks={page.sections} context={context} /> : null}
       {/* With no body text the first section follows the title directly (live spacing). */}
-      <section className="section" style={!hasBody && !before && page.sections.length > 0 ? { paddingBottom: 0 } : undefined}>
-        <div className="container">
-          <div className="page-crumbs">
+      <section className={cn(section, !hasBody && !before && page.sections.length > 0 && "pb-0")}>
+        <div className={container}>
+          <div className={pageCrumbs}>
             <Breadcrumbs items={crumbs} />
           </div>
-          {page.showTitle ? <h1 className="page-title">{page.title}</h1> : <h1 className="visually-hidden">{page.title}</h1>}
+          {page.showTitle ? <h1 className={pageTitle}>{page.title}</h1> : <h1 className={visuallyHidden}>{page.title}</h1>}
           <RichText content={page.body} />
         </div>
       </section>

@@ -1,14 +1,19 @@
 import { Carousel } from "@/components/ui/carousel";
+import { container, section, sectionHeading } from "@/components/ui/styles";
+import { cn } from "@/lib/cn";
 import { num, rows, str, type SectionProps } from "./utils";
 
 /** Client logos, as an autoplaying carousel or a static grid. */
 export function LogoGridSection({ value: v }: SectionProps) {
   const heading = str(v.heading);
+  const grid = v.layout === "grid";
+  // Carousel logos: 6 across the full page width, no gaps (237×57 each at 1425px).
+  const imageClass = cn("w-full object-contain", !grid && "aspect-[237/57]");
   const logos = rows(v.logos).filter((l) => str(l.image));
   const items = logos.map((logo, i) => {
     const img = (
       // eslint-disable-next-line @next/next/no-img-element -- small logo assets
-      <img src={str(logo.image)!} alt={str(logo.name) ?? ""} loading="lazy" />
+      <img src={str(logo.image)!} alt={str(logo.name) ?? ""} loading="lazy" className={imageClass} />
     );
     return str(logo.link) ? (
       <a key={i} href={str(logo.link)!} target="_blank" rel="noopener noreferrer">
@@ -19,19 +24,19 @@ export function LogoGridSection({ value: v }: SectionProps) {
     );
   });
 
-  if (v.layout === "grid") {
+  if (grid) {
     return (
-      <section className="section">
-        {heading ? <h2 className="section-heading">{heading}</h2> : null}
-        <div className="container logo-grid">{items}</div>
+      <section className={section}>
+        {heading ? <h2 className={sectionHeading}>{heading}</h2> : null}
+        <div className={cn(container, "grid grid-cols-2 items-center gap-6 md:grid-cols-6")}>{items}</div>
       </section>
     );
   }
 
   // Live: 6 logos across the full page width, no gaps, autoplay.
   return (
-    <section className="logo-carousel" style={{ padding: "var(--section-y) 0" }}>
-      {heading ? <h2 className="section-heading">{heading}</h2> : null}
+    <section className="py-(--section-y)">
+      {heading ? <h2 className={sectionHeading}>{heading}</h2> : null}
       <Carousel label={heading ?? "Our clients"} perView={6} perViewMobile={2} gap={0} autoplaySeconds={num(v.autoplaySeconds, 8)} variant="theme">
         {items}
       </Carousel>

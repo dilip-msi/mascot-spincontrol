@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatDate } from "@/lib/format";
+import { textLink } from "@/components/ui/styles";
 
 export type ArticleCardData = {
   slug: string;
@@ -16,20 +17,23 @@ export function ArticleCard({ article, showAuthor = false }: { article: ArticleC
   return (
     <article>
       {article.image ? (
-        <Link href={href} className="article-card__media" style={{ display: "block" }}>
+        <Link href={href} className="mb-[11px] block aspect-[4/3] overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- images are pre-sized at import */}
-          <img src={article.image} alt="" loading="lazy" />
+          <img src={article.image} alt="" loading="lazy" className="size-full object-cover" />
         </Link>
       ) : null}
-      <h3 className="article-card__title">
+      <h3 className="mb-[11px] text-[20px] leading-[26.67px] tracking-[0.5px]">
         <Link href={href}>{article.title}</Link>
       </h3>
-      <div className="article-card__meta">
+      <div className="mb-3 text-[13px] leading-[24px] tracking-[1px] text-body-light uppercase">
         <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
       </div>
-      {showAuthor && article.author ? <div className="article-card__author">Written by {article.author}</div> : null}
-      {article.excerpt ? <p className="article-card__excerpt">{article.excerpt}</p> : null}
-      <Link href={href} className="text-link">
+      {showAuthor && article.author ? <div className="-mt-2 mb-3 text-[13px] italic">Written by {article.author}</div> : null}
+      {/* Fixed height keeps the cards' "Continue reading" links aligned (live: 106px, phones too). */}
+      {article.excerpt ? (
+        <p className="mb-[19px] min-h-[106px] text-[16px] leading-[24px]">{article.excerpt}</p>
+      ) : null}
+      <Link href={href} className={textLink}>
         Continue reading
       </Link>
     </article>
