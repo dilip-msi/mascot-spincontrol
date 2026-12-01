@@ -43,6 +43,7 @@ export async function SiteFooter() {
             </div>
           ))}
         </div>
+        <div className="site-footer__bottom">{footer.bottomText}</div>
       </footer>
 
       {footer.whatsappNumber ? (

@@ -5,10 +5,19 @@
  * missing keys), so every section reads them through these guards.
  */
 
+import type { Crumb } from "@/components/ui/breadcrumbs";
+
 export type Row = Record<string, unknown>;
 
+/** What a section may need to know about the page it sits on. */
+export type SectionContext = {
+  /** Page title (used by the "Breadcrumb & page title" block). */
+  title?: string;
+  crumbs?: Crumb[];
+};
+
 /** Props every section component receives. */
-export type SectionProps = { value: Row; isFirst: boolean };
+export type SectionProps = { value: Row; isFirst: boolean; context: SectionContext };
 
 /** Non-empty string, otherwise null. */
 export const str = (v: unknown) => (typeof v === "string" && v.length > 0 ? v : null);

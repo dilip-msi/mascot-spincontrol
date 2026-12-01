@@ -8,8 +8,10 @@ import { FeaturedTextSection } from "./featured-text";
 import { FormSection } from "./form";
 import { HeroBannerSection } from "./hero-banner";
 import { ImageWithTextSection } from "./image-with-text";
+import { JobListSection } from "./job-list";
 import { LogoGridSection } from "./logo-grid";
 import { MapSection } from "./map";
+import { PageHeaderSection } from "./page-header";
 import { RichTextSection } from "./rich-text";
 import { SlideshowSection } from "./slideshow";
 import { TeamSection } from "./team";
@@ -17,7 +19,7 @@ import { TestimonialsSection } from "./testimonials";
 import { VideoSection } from "./video";
 import { VideoFileSection } from "./video-file";
 import { VideoGridSection } from "./video-grid";
-import type { Row, SectionProps } from "./utils";
+import type { Row, SectionContext, SectionProps } from "./utils";
 
 /**
  * Renders the "Sections" blocks edited in the CMS (homepage + pages).
@@ -28,6 +30,7 @@ import type { Row, SectionProps } from "./utils";
  */
 const registry: Record<string, ComponentType<SectionProps>> = {
   heroBanner: HeroBannerSection,
+  pageHeader: PageHeaderSection,
   slideshow: SlideshowSection,
   featuredText: FeaturedTextSection,
   richText: RichTextSection,
@@ -44,19 +47,25 @@ const registry: Record<string, ComponentType<SectionProps>> = {
   team: TeamSection,
   accordion: AccordionSection,
   map: MapSection,
+  jobList: JobListSection,
   form: FormSection,
 };
 
 type Block = { discriminant: string; value: Row };
 
-export function Sections({ blocks }: { blocks: unknown }) {
+export function Sections({ blocks, context = {} }: { blocks: unknown; context?: SectionContext }) {
   if (!Array.isArray(blocks)) return null;
   return (
     <>
       {(blocks as Block[]).map((block, i) => {
         const Section = registry[block.discriminant];
-        return Section ? <Section key={i} value={block.value} isFirst={i === 0} /> : null;
+        return Section ? <Section key={i} value={block.value} isFirst={i === 0} context={context} /> : null;
       })}
     </>
   );
+}
+
+/** True when the page places its own breadcrumb/title block among its sections. */
+export function hasPageHeader(blocks: unknown) {
+  return Array.isArray(blocks) && (blocks as Block[]).some((b) => b.discriminant === "pageHeader");
 }

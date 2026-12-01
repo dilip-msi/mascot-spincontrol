@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
     // Styled 404 for unmatched URLs: needed because the site and the CMS admin
     // have separate root layouts (app/global-not-found.tsx).
     globalNotFound: true,
+    // Job applications carry a resume file (up to 5 MB, checked in the action).
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
   },
   images: {
     // Cloudflare's image-resizing binding is billed beyond its free allowance;
@@ -38,6 +42,11 @@ const nextConfig: NextConfig = {
       { source: "/collections", destination: "/pages/product-testing", permanent: true },
       { source: "/collections/all", destination: "/pages/product-testing", permanent: true },
       { source: "/blogs", destination: "/blogs/latest-posts", permanent: true },
+      // CareerHire app pages (/a/careers…) now live at /pages/careers and /careers/<job>.
+      { source: "/a/careers/jobs/104569", destination: "/careers/consultant-dermatologist", permanent: true },
+      { source: "/a/careers/jobs/104569/:path*", destination: "/careers/consultant-dermatologist", permanent: true },
+      { source: "/a/careers", destination: "/pages/careers", permanent: true },
+      { source: "/a/careers/:path*", destination: "/pages/careers", permanent: true },
     ];
   },
 };

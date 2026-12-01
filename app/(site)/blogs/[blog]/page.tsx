@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArticleCard } from "@/components/cards/article-card";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getBlog, getBlogSlugs } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
 // Only the handles that exist in the CMS are built; any other URL is a 404.
 export const dynamicParams = false;
@@ -15,10 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/blogs/[blog]">): 
   const { blog: slug } = await params;
   const blog = await getBlog(slug);
   if (!blog) return {};
-  return {
-    title: blog.seo.title || blog.title,
-    description: blog.seo.description || undefined,
-  };
+  return pageMetadata({ path: `/blogs/${slug}`, title: blog.seo.title || blog.title, description: blog.seo.description });
 }
 
 export default async function BlogPage({ params }: PageProps<"/blogs/[blog]">) {

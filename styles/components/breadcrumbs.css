@@ -32,3 +32,22 @@
 .breadcrumb--theme a {
   text-decoration: underline;
 }
+
+/* Content pages: breadcrumb bar, then the title 72px lower (desktop). */
+.page-crumbs {
+  padding-top: 5px;
+  margin-bottom: 67px;
+}
+
+/* Phones: crumbs on a 22.5px line at the top of the page, title 51px below.
+   (This margin collapses with the breadcrumb list's own 24px margin.) */
+@media (max-width: 767px) {
+  .page-crumbs {
+    padding-top: 1px;
+    margin-bottom: 28.5px;
+  }
+
+  .page-crumbs .breadcrumb {
+    line-height: 22.5px;
+  }
+}

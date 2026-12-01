@@ -41,3 +41,11 @@ img {
   height: auto;
   display: block;
 }
+
+/* Live theme on phones (≤767px): 15px body text on 22.5px lines. */
+@media (max-width: 767px) {
+  body {
+    font-size: 15px;
+    line-height: 22.5px;
+  }
+}

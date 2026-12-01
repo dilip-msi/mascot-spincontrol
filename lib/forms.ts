@@ -17,6 +17,8 @@ export type FormDefinition = {
   title: string;
   submitLabel: string;
   successMessage: string;
+  /** Live contact form: no border box and no title (the page heading introduces it). */
+  plain?: boolean;
   /** After a successful submission, send the visitor here (e.g. the brochure PDF). */
   redirectToBrochure?: boolean;
   fields: FormField[];
@@ -33,6 +35,7 @@ const turnaround: FormField = {
 export const forms: Record<string, FormDefinition> = {
   contact: {
     title: "Contact Us",
+    plain: true,
     submitLabel: "Submit",
     successMessage: "Thank you for contacting us! We will get back to you within 48 hours.",
     fields: [

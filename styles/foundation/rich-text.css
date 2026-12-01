@@ -4,6 +4,12 @@
   margin: 0 0 24px;
 }
 
+@media (max-width: 767px) {
+  .rich-text p {
+    margin-bottom: 22.5px;
+  }
+}
+
 .rich-text p:last-child {
   margin-bottom: 0;
 }
@@ -35,12 +41,37 @@
 }
 
 .rich-text h4,
-.rich-text h5,
-.rich-text h6 {
+.rich-text h5 {
   font-size: 16px;
   line-height: 22px;
   font-weight: 700;
   font-family: var(--font-body);
+}
+
+/* Live theme h6 (About Us): Montserrat 20px; text starts one blank line below. */
+.rich-text h6 {
+  font-size: 20px;
+  line-height: 26.67px;
+  letter-spacing: 0.5px;
+  margin: -5px 0 18.33px;
+}
+
+/* "Wide" paragraph spacing: a blank line between paragraphs, as live pages
+   written with double line breaks. */
+.rich-text--wide p {
+  margin-bottom: 48px;
+}
+
+@media (max-width: 767px) {
+  .rich-text h6 {
+    font-size: 18px;
+    line-height: 24px;
+    margin-bottom: 18.5px;
+  }
+
+  .rich-text--wide p {
+    margin-bottom: 45px;
+  }
 }
 
 .rich-text ul,

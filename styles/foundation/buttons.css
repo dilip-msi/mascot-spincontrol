@@ -38,6 +38,12 @@
   letter-spacing: 0;
 }
 
+@media (max-width: 767px) {
+  .button {
+    font-size: 13px;
+  }
+}
+
 /* Centred button/link rows: flex so the row is exactly as tall as its button. */
 .button-row {
   display: flex;

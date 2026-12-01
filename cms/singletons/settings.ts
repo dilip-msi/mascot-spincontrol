@@ -9,9 +9,11 @@ export const settings = singleton({
     siteName: fields.text({ label: "Site name", defaultValue: "Mascot Spincontrol India Pvt Ltd" }),
     defaultSeo: seo,
     shareImage: imageField("Default social share image", "brand"),
-    brochureUrl: fields.text({
-      label: "Brochure PDF link",
-      description: "Where visitors are sent after submitting the brochure form.",
+    brochureFile: fields.file({
+      label: "Brochure PDF",
+      description: "Visitors are sent to this file after submitting the brochure form. Upload a new PDF to replace it.",
+      directory: "public/files",
+      publicPath: "/files/",
     }),
     analytics: fields.object(
       {

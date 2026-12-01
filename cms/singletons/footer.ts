@@ -33,6 +33,10 @@ export const footer = singleton({
       }),
       { label: "Social links", itemLabel: (p) => p.fields.platform.value },
     ),
+    bottomText: fields.text({
+      label: "Bottom line (optional)",
+      description: "Small centred line at the very bottom, e.g. a copyright notice. The row keeps its space when empty.",
+    }),
     whatsappNumber: fields.text({
       label: "WhatsApp number for the floating chat button",
       description: "International format without + or spaces, e.g. 919820055513. Leave empty to hide.",

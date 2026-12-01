@@ -1,12 +1,14 @@
 /* Section: YouTube video grid ("Our Videos"). */
 
-/* "Our Videos" gallery (was the POWR app): 250px cards, brown title bar. */
+/* "Our Videos" gallery (was the POWR app): 250px cards, brown title bar.
+   The live app lays cards out from the left of a 1078px-wide centred frame,
+   which runs 7px past the last row. */
 .video-cards {
   display: grid;
   grid-template-columns: repeat(var(--columns, 4), 250px);
-  justify-content: center;
   gap: 10px;
-  margin-top: 80px;
+  max-width: 1078px;
+  margin: 80px auto 7px;
 }
 
 .video-card {
@@ -31,12 +33,21 @@
 @media (max-width: 1099px) {
   .video-cards {
     grid-template-columns: repeat(2, minmax(0, 250px));
+    justify-content: center;
     margin-top: 32px;
   }
 }
 
+/* Phones (live): one 260px card per row, centred, video inset 5px. */
 @media (max-width: 559px) {
   .video-cards {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 260px;
+    justify-content: center;
+    margin-top: 38px;
+  }
+
+  .video-card .video-embed {
+    width: auto;
+    margin: 0 5px;
   }
 }

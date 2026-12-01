@@ -24,10 +24,17 @@
   margin: 0;
   font-family: var(--font-heading);
   font-size: 38px;
-  line-height: 46px;
+  line-height: 42.75px;
+  letter-spacing: -1px;
   text-align: center;
   padding: 0 16px;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.3);
+  text-shadow: 1px 1px 1px rgb(0 0 0 / 0.004);
+}
+
+/* Banners with a set shape (CMS "Shape on desktop / phones"), like the live theme. */
+.hero-banner--ratio {
+  min-height: 0;
+  aspect-ratio: var(--hero-aspect);
 }
 
 @media (max-width: 767px) {
@@ -35,10 +42,15 @@
     min-height: 260px;
   }
 
+  .hero-banner--ratio {
+    min-height: 0;
+    aspect-ratio: var(--hero-aspect-mobile);
+  }
+
   .hero-banner h1,
   .hero-banner h2,
   .hero-banner__title {
     font-size: 28px;
-    line-height: 35px;
+    line-height: 33.6px;
   }
 }

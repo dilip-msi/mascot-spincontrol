@@ -29,6 +29,23 @@
   margin-inline: auto;
 }
 
+/* Live theme "narrow" sections (e.g. the Contact intro): 650px. */
+.container--narrow {
+  max-width: 650px;
+  margin-inline: auto;
+}
+
+/* CMS "Space above / below" switched off. Live theme sections still overlap the
+   one above by 4px. */
+.section.section--flush-top {
+  padding-top: 0;
+  margin-top: -4px;
+}
+
+.section.section--flush-bottom {
+  padding-bottom: 0;
+}
+
 /* Live sections: heading top sits 65px into the section, content 25px below it. */
 .section-heading {
   font-size: 28px;
@@ -38,10 +55,13 @@
   margin-bottom: 25px;
 }
 
+/* Live theme on phones: 22px headings with the same 0.025em tracking. */
 @media (max-width: 767px) {
   .section-heading {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: 22px;
+    line-height: 27.5px;
+    letter-spacing: 0.55px;
+    margin-top: -5.5px;
     margin-bottom: 16px;
   }
 }
@@ -51,4 +71,13 @@
   line-height: 35px;
   text-align: center;
   margin-bottom: 25px;
+}
+
+@media (max-width: 767px) {
+  .page-title {
+    font-size: 22px;
+    line-height: 27.5px;
+    letter-spacing: 0.55px;
+    margin-bottom: 27px;
+  }
 }

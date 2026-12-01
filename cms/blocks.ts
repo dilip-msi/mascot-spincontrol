@@ -10,6 +10,21 @@ export const sections = fields.blocks(
         image: imageField("Image", "banners"),
         heading: fields.text({ label: "Title on the image" }),
         height: fields.integer({ label: "Height on desktop (px)", defaultValue: 513 }),
+        aspectRatio: fields.number({
+          label: "Shape on desktop (width ÷ height, optional)",
+          description: "e.g. 2.78 for a wide banner. When set, it replaces the height above.",
+        }),
+        mobileAspectRatio: fields.number({ label: "Shape on phones (width ÷ height, optional)" }),
+      }),
+    },
+    pageHeader: {
+      label: "Breadcrumb & page title",
+      schema: fields.object({
+        showTitle: fields.checkbox({
+          label: "Show the page title",
+          description: "Turn off when a banner above already shows the title.",
+          defaultValue: true,
+        }),
       }),
     },
     slideshow: {
@@ -32,6 +47,14 @@ export const sections = fields.blocks(
       schema: fields.object({
         heading: fields.text({ label: "Title" }),
         text: fields.text({ label: "Text under the title (optional)", multiline: true }),
+        style: fields.select({
+          label: "Style",
+          options: [
+            { label: "Plain", value: "plain" },
+            { label: "Large brown title on a grey band", value: "band" },
+          ],
+          defaultValue: "plain",
+        }),
         background,
       }),
     },
@@ -48,6 +71,24 @@ export const sections = fields.blocks(
           ],
           defaultValue: "left",
         }),
+        width: fields.select({
+          label: "Text width",
+          options: [
+            { label: "Full (1200px)", value: "full" },
+            { label: "Narrow (650px)", value: "narrow" },
+          ],
+          defaultValue: "full",
+        }),
+        paragraphSpacing: fields.select({
+          label: "Space between paragraphs",
+          options: [
+            { label: "Normal (one line)", value: "normal" },
+            { label: "Wide (a blank line)", value: "wide" },
+          ],
+          defaultValue: "normal",
+        }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: true }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: true }),
         background,
       }),
     },
@@ -82,6 +123,8 @@ export const sections = fields.blocks(
           ],
           defaultValue: "normal",
         }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: true }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: false }),
       }),
     },
     featuredCollection: {
@@ -203,11 +246,26 @@ export const sections = fields.blocks(
       label: "Team members",
       schema: fields.object({
         heading: fields.text({ label: "Heading" }),
+        firstPhotoSide: fields.select({
+          label: "First photo on the",
+          description: "Photos then alternate sides.",
+          options: [
+            { label: "Right", value: "right" },
+            { label: "Left", value: "left" },
+          ],
+          defaultValue: "right",
+        }),
         members: fields.array(
           fields.object({
             photo: imageField("Photo", "team"),
+            photoAspect: fields.number({
+              label: "Photo shape (width ÷ height)",
+              description: "1 = square, 0.83 = portrait. The photo is cropped to this shape.",
+              defaultValue: 1,
+            }),
+            photoAspectMobile: fields.number({ label: "Photo shape on phones (optional)" }),
             name: fields.text({ label: "Name" }),
-            role: fields.text({ label: "Role" }),
+            role: fields.text({ label: "Role (one line each)", multiline: true }),
             bio: fields.text({ label: "Bio", multiline: true }),
             linkedin: fields.url({ label: "LinkedIn URL" }),
           }),
@@ -239,6 +297,16 @@ export const sections = fields.blocks(
           description: "Google Maps → Share → Embed a map → copy the src=\"…\" address.",
         }),
         height: fields.integer({ label: "Height (px)", defaultValue: 450 }),
+      }),
+    },
+    jobList: {
+      label: "Job openings (from Careers → Jobs)",
+      schema: fields.object({
+        emptyText: fields.text({
+          label: "Text when there are no openings",
+          defaultValue: "There are no open positions right now.",
+        }),
+        note: richText("Text below the list (e.g. where to send a resume)", "sections"),
       }),
     },
     form: {

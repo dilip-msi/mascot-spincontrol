@@ -2,6 +2,7 @@ import { config } from "@keystatic/core";
 import { articles } from "./cms/collections/articles";
 import { blogs } from "./cms/collections/blogs";
 import { collections } from "./cms/collections/collections";
+import { jobs } from "./cms/collections/jobs";
 import { pages } from "./cms/collections/pages";
 import { services } from "./cms/collections/services";
 import { announcement } from "./cms/singletons/announcement";
@@ -43,9 +44,10 @@ export default config({
     navigation: {
       Catalogue: ["services", "collections"],
       Content: ["pages", "blogs", "articles"],
+      Careers: ["jobs"],
       "Site design": ["homepage", "header", "footer", "announcement", "settings"],
     },
   },
-  collections: { services, collections, pages, blogs, articles },
+  collections: { services, collections, pages, blogs, articles, jobs },
   singletons: { homepage, header, footer, announcement, settings },
 });

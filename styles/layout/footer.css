@@ -1,9 +1,11 @@
 /* Site footer and the floating WhatsApp button. */
 
+/* Live desktop footer (from its top edge): headings at 59px, text 96px, social
+   icons 257px, bottom row 328px, footer 416px tall. */
 .site-footer {
   background: var(--color-brand);
   color: #fff;
-  padding: 48px;
+  padding: 59px 48px 64px;
 }
 
 /* Live footer columns start at x = 64 / 632 / 944 (each text block ≤400px). */
@@ -59,8 +61,9 @@
 
 .site-footer h2 {
   font-size: 19px;
-  line-height: 24px;
-  margin-bottom: 16px;
+  line-height: 25.33px;
+  letter-spacing: 0.475px;
+  margin-bottom: 11px;
 }
 
 .site-footer__links {
@@ -78,7 +81,7 @@
 .site-footer__social {
   display: flex;
   gap: 16px;
-  margin-top: 4px;
+  margin-top: 10px;
   list-style: none;
   padding: 0;
 }
@@ -89,15 +92,66 @@
   fill: currentColor;
 }
 
+/* Bottom row (held "Powered by Shopify" on the live site): same height, editable text. */
+.site-footer__bottom {
+  margin-top: 47px;
+  min-height: 24px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 24px;
+}
+
+/* Live phone footer: stacked, centred blocks; 16px headings; 27px link rows;
+   44×56 social tap targets with 20px icons. */
 @media (max-width: 767px) {
   .site-footer {
-    padding: 32px 16px;
+    padding: 16px 16px 31px;
+    text-align: center;
   }
 
   .site-footer__columns {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 0;
     padding: 0;
+  }
+
+  .site-footer__columns > div {
+    padding: 12px 0 28px;
+  }
+
+  .site-footer__columns > div > p {
+    max-width: none;
+  }
+
+  .site-footer h2 {
+    font-size: 16px;
+    line-height: 21.33px;
+    letter-spacing: 0.4px;
+    margin-bottom: 12px;
+  }
+
+  .site-footer__links li + li {
+    margin-top: 8px;
+  }
+
+  .site-footer__social {
+    justify-content: center;
+    gap: 0;
+    margin: 17px 0 -21px;
+  }
+
+  .site-footer__social a {
+    padding: 14px 12px 22px;
+    margin: 0;
+  }
+
+  .site-footer__social svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .site-footer__bottom {
+    margin-top: 16px;
   }
 }
 

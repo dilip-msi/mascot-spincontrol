@@ -17,6 +17,9 @@
 @import "./components/carousel.css";
 @import "./components/slideshow.css";
 @import "./sections/hero-banner.css";
+@import "./sections/page-header.css";
+@import "./sections/title-band.css";
+@import "./sections/rich-text.css";
 @import "./sections/image-with-text.css";
 @import "./sections/collection-list.css";
 @import "./sections/testimonials.css";
@@ -24,10 +27,12 @@
 @import "./sections/video-grid.css";
 @import "./sections/logos.css";
 @import "./sections/team.css";
+@import "./sections/job-list.css";
 @import "./sections/accordion.css";
 @import "./sections/map.css";
 @import "./pages/product.css";
 @import "./pages/article.css";
+@import "./pages/job.css";
 @import "./pages/search.css";
 @import "./components/forms.css";
 @import "./pages/not-found.css";

@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { RichText } from "@/components/ui/rich-text";
 import { ServiceCard } from "@/components/cards/service-card";
 import { getCollection, getCollectionSlugs } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
 // Only the handles that exist in the CMS are built; any other URL is a 404.
 export const dynamicParams = false;
@@ -16,10 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/collections/[hand
   const { handle } = await params;
   const collection = await getCollection(handle);
   if (!collection) return {};
-  return {
-    title: collection.seo.title || collection.title,
-    description: collection.seo.description || undefined,
-  };
+  return pageMetadata({ path: `/collections/${handle}`, title: collection.seo.title || collection.title, description: collection.seo.description });
 }
 
 export default async function CollectionPage({ params }: PageProps<"/collections/[handle]">) {

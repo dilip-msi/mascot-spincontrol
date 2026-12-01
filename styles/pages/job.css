@@ -1,0 +1,211 @@
+/* Job page (/careers/<job>), matched to the live CareerHire job page. */
+
+.job-page {
+  padding: 90px 144px 0;
+  color: #3a3a3a;
+}
+
+.job-page__back {
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.job-page__back svg {
+  flex: none;
+}
+
+.job-page__title {
+  margin: 22px 0 2px;
+  font-family: var(--font-body);
+  font-size: 26px;
+  line-height: 31.2px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.job-page__info {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 20px 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.job-page__info span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 60px;
+}
+
+.job-page__info svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.job-page__posted {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* The description keeps 16px text on phones too (live). */
+.job-page__description {
+  color: #000;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.job-page__description .rich-text p {
+  margin-bottom: 17.5px;
+}
+
+.job-page__description .rich-text p:last-child {
+  margin-bottom: 0;
+}
+
+.job-page__description .rich-text ul {
+  margin-bottom: 41.5px;
+}
+
+.job-page__description .rich-text li + li {
+  margin-top: 8px;
+}
+
+/* Application form. The bottom padding keeps the space where the live page
+   showed "Jobs by ShopHire". */
+.job-page__apply {
+  padding: 91px 41px 124px;
+}
+
+.job-page__apply h2 {
+  margin: 0 0 20px;
+  padding: 20px 0;
+  font-family: var(--font-body);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.job-form__field {
+  margin-bottom: 20px;
+}
+
+.job-form label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.job-form input,
+.job-form textarea {
+  display: block;
+  width: 100%;
+  padding: 4px 13px;
+  border: 0.8px solid #717171;
+  border-radius: 2px;
+  background: #fff;
+  font: inherit;
+  font-size: 18px;
+  line-height: 27px;
+  letter-spacing: 0.8px;
+  color: #3a3a3a;
+}
+
+.job-form textarea {
+  width: calc(100% - 4px);
+  height: 145px;
+  resize: vertical;
+}
+
+.job-form__field--file {
+  padding-bottom: 16px;
+}
+
+.job-form__field--file input {
+  height: 45px;
+  padding: 8px 16px;
+  border-color: #eaeaea;
+  font-size: 13px;
+  line-height: 27px;
+  text-transform: uppercase;
+  color: #000;
+}
+
+.job-form__submit {
+  margin-top: 20px;
+  padding: 10px 30px;
+  border: 0;
+  border-radius: 2px;
+  background: #3a3a3a;
+  color: #fff;
+  font-size: 18px;
+  line-height: 27px;
+  font-weight: 300;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.job-form__submit:disabled {
+  opacity: 0.6;
+}
+
+.job-form__error {
+  color: #d32f2f;
+}
+
+.job-form__success {
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .job-page {
+    padding: 80px 37.5px 0;
+  }
+
+  .job-page__title {
+    margin-bottom: 13px;
+  }
+
+  .job-page__info,
+  .job-page__posted {
+    font-size: 15px;
+    line-height: 22.5px;
+  }
+
+  .job-page__info {
+    padding-bottom: 10px;
+  }
+
+  .job-page__description {
+    padding-top: 10px;
+  }
+
+  .job-page__apply {
+    padding: 47px 0 123px;
+  }
+
+  .job-page__apply h2 {
+    margin-bottom: 5px;
+  }
+
+  .job-form__field {
+    margin-bottom: 6.5px;
+  }
+
+  .job-form label {
+    font-size: 15px;
+    line-height: 22.5px;
+  }
+
+  .job-form__submit {
+    margin-top: 32.5px;
+  }
+}

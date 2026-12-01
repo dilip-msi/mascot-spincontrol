@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Sections } from "@/components/sections";
-import { getHomepage } from "@/lib/content";
+import { getHomepage, getSettings } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const home = await getHomepage();
-  // Only set keys that have values; an explicit `undefined` would replace the
-  // layout's default title/description instead of falling back to it.
-  const metadata: Metadata = {};
-  if (home?.seo.title) metadata.title = { absolute: home.seo.title };
-  if (home?.seo.description) metadata.description = home.seo.description;
-  return metadata;
+  const [home, settings] = await Promise.all([getHomepage(), getSettings()]);
+  const title = home?.seo.title || settings?.siteName || "Mascot Spincontrol";
+  const metadata = await pageMetadata({ path: "/", title, description: home?.seo.description });
+  // The homepage title is shown as-is ("Mascot Spincontrol"), without the site-name suffix.
+  return { ...metadata, title: { absolute: title } };
 }
 
 export default async function HomePage() {

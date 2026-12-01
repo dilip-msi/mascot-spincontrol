@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { RichText } from "@/components/ui/rich-text";
 import { ShareLinks } from "@/components/ui/share-links";
 import { getArticle, getArticleParams, getLatestArticles } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/format";
 
 // Only the handles that exist in the CMS are built; any other URL is a 404.
@@ -19,15 +20,14 @@ export async function generateMetadata({ params }: PageProps<"/blogs/[blog]/[art
   const { blog, article: slug } = await params;
   const article = await getArticle(blog, slug);
   if (!article) return {};
-  return {
+  return pageMetadata({
+    path: `/blogs/${blog}/${slug}`,
     title: article.seo.title || article.title,
-    description: article.seo.description || article.excerpt || undefined,
-    openGraph: {
-      type: "article",
-      publishedTime: article.publishedAt,
-      images: article.image ? [article.image] : undefined,
-    },
-  };
+    description: article.seo.description || article.excerpt,
+    image: article.image,
+    type: "article",
+    publishedTime: article.publishedAt,
+  });
 }
 
 export default async function ArticlePage({ params }: PageProps<"/blogs/[blog]/[article]">) {

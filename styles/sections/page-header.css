@@ -1,0 +1,24 @@
+/* Section: breadcrumb & page title placed among the sections (About Us, Our Team). */
+
+/* Breadcrumb only: the live bar is 26px tall with nothing below it. */
+.page-header--crumbs-only {
+  padding-bottom: 0;
+}
+
+.page-header--crumbs-only .page-crumbs {
+  margin-bottom: 0;
+}
+
+.page-header--crumbs-only .breadcrumb {
+  margin-bottom: 3px;
+}
+
+@media (max-width: 767px) {
+  .page-header--crumbs-only .page-crumbs {
+    margin-bottom: 0;
+  }
+
+  .page-header--crumbs-only .breadcrumb {
+    margin-bottom: 0.5px;
+  }
+}

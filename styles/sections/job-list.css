@@ -1,0 +1,97 @@
+/* Section: job openings (Careers). Looks like the CareerHire widget the live page
+   embedded: a 350px framed box (browser-default 2px inset border) with an
+   unstyled Times New Roman list inside. */
+
+/* Directly under the page title; the page ends 67px below the note (live). */
+.job-list.section {
+  padding-top: 0;
+  padding-bottom: 67px;
+}
+
+.job-board {
+  height: 350px;
+  overflow: auto;
+  border: 2px inset #000;
+  background: #fff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 16px;
+  line-height: 19.2px;
+  color: #3a3a3a;
+}
+
+.job-board__list {
+  margin: 8px;
+  padding: 0;
+  list-style: none;
+  box-shadow: 0 0 2px 0 #c2c2c2;
+}
+
+.job-board__list li + li {
+  border-top: 1px solid rgb(194 194 194 / 0.35);
+}
+
+.job-board__item {
+  display: block;
+  padding: 20px 25px 10px;
+}
+
+.job-board__item:hover {
+  background: #fafafa;
+}
+
+.job-board__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Location / category / type / salary columns, as wide as the live ones. */
+.job-board__data {
+  display: grid;
+  grid-template-columns: 306fr 307fr 211fr 306fr;
+  padding: 20px 0;
+}
+
+.job-board__meta {
+  display: flex;
+  align-items: center;
+  gap: 14px; /* live: 10px margin + a word space */
+  min-height: 20px;
+  padding-left: 20px;
+}
+
+.job-board__meta svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #212b36;
+}
+
+.job-board__empty {
+  margin: 8px;
+  padding: 60px 0;
+  text-align: center;
+}
+
+.job-board__note {
+  margin-top: 71px;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .job-list.section {
+    padding-bottom: 28.5px;
+  }
+
+  .job-board__list {
+    margin: 8px 6px;
+  }
+
+  .job-board__data {
+    grid-template-columns: 1fr;
+    row-gap: 10.5px;
+  }
+
+  .job-board__note {
+    margin-top: 30px;
+  }
+}

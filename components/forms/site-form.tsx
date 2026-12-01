@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { submitForm, type FormState } from "@/lib/actions/submit-form";
 import { forms } from "@/lib/forms";
+import { useFormSubmit } from "./use-form-submit";
 
 const initial: FormState = { status: "idle", message: "" };
 
@@ -26,12 +27,21 @@ const countryCodes = [
 export function SiteForm({ formId, brochureUrl }: { formId: string; brochureUrl?: string }) {
   const definition = forms[formId];
   const [state, action, pending] = useActionState(submitForm, initial);
+  const onSubmit = useFormSubmit(action);
 
   useEffect(() => {
     if (state.status === "success" && definition?.redirectToBrochure && brochureUrl) {
       window.location.href = brochureUrl;
     }
   }, [state.status, definition, brochureUrl]);
+
+  // "Inquire Now" on a service page links here with ?service=<name>: pre-fill the claims box.
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const service = new URLSearchParams(window.location.search).get("service");
+    const claims = formRef.current?.elements.namedItem("claims");
+    if (service && claims instanceof HTMLTextAreaElement && !claims.value) claims.value = service;
+  }, []);
 
   if (!definition) return null;
 
@@ -44,8 +54,8 @@ export function SiteForm({ formId, brochureUrl }: { formId: string; brochureUrl?
   }
 
   return (
-    <form action={action} className="site-form">
-      <h2 className="site-form__title">{definition.title}</h2>
+    <form ref={formRef} action={action} onSubmit={onSubmit} className={definition.plain ? "site-form site-form--plain" : "site-form"}>
+      {definition.plain ? null : <h2 className="site-form__title">{definition.title}</h2>}
       <input type="hidden" name="formId" value={formId} />
       {/* Honeypot field, hidden from people. */}
       <div aria-hidden="true" className="visually-hidden">

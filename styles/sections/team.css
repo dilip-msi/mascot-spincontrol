@@ -1,36 +1,115 @@
-/* Section: team members. */
+/* Section: team members (Our Team), matched to the live "image with text" rows. */
 
-.team-row {
+.team {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
+  gap: 72px;
+}
+
+/* Photo on the right (default): text 608px, photo 640px at 1440px. */
+.team-member {
+  display: flex;
+  flex-direction: row-reverse;
   align-items: center;
-  margin-bottom: 48px;
+  gap: 32px;
+  padding-left: 48px;
 }
 
-.team-row:nth-child(even) .team-row__photo {
-  order: 2;
+.team-member__photo {
+  flex: 0 0 50%;
+  aspect-ratio: var(--photo-aspect);
+  overflow: hidden;
 }
 
-.team-row h3 {
+.team-member__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.team-member__text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Photo on the left: photo and text share the row equally (624px each). */
+.team-member--photo-left {
+  flex-direction: row;
+  padding-left: 0;
+  padding-right: 48px;
+}
+
+.team-member--photo-left .team-member__photo {
+  flex: 1 1 0;
+}
+
+.team-member h3 {
+  margin-top: -7px;
+  font-size: 28px;
+  line-height: 35px;
+}
+
+.team-member__role {
+  margin: 0;
+  padding-bottom: 26px;
+  font-family: var(--font-heading);
   font-size: 20px;
-  line-height: 26px;
+  line-height: 26.67px;
+  letter-spacing: 0.5px;
+  white-space: pre-line;
 }
 
-.team-row__role {
+.team-member__bio {
+  margin: 0;
+}
+
+.team-member__link {
+  display: inline-block;
+  margin-top: 19px;
   font-size: 13px;
-  text-transform: uppercase;
+  line-height: 13px;
   letter-spacing: 1px;
-  margin: 4px 0 16px;
+  text-transform: uppercase;
+  border-bottom: 1px solid currentColor;
 }
 
 @media (max-width: 767px) {
-  .team-row {
-    grid-template-columns: 1fr;
-    gap: 16px;
+  .team {
+    gap: 63px;
   }
 
-  .team-row:nth-child(even) .team-row__photo {
-    order: 0;
+  .team-member,
+  .team-member--photo-left {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+
+  .team-member__photo,
+  .team-member--photo-left .team-member__photo {
+    flex: none;
+    aspect-ratio: var(--photo-aspect-mobile);
+  }
+
+  .team-member__text {
+    padding-top: 47.5px;
+  }
+
+  .team-member h3 {
+    margin-top: -5.5px;
+    font-size: 22px;
+    line-height: 27.5px;
+    letter-spacing: 0.55px;
+  }
+
+  .team-member__role {
+    margin-top: -2px;
+    padding-bottom: 7px;
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .team-member__link {
+    margin-top: 14px;
   }
 }

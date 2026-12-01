@@ -1,34 +1,45 @@
-import { LinkedinIcon } from "@/components/ui/icons";
-import { rows, str, type SectionProps } from "./utils";
+import type { CSSProperties } from "react";
+import { num, rows, str, type SectionProps } from "./utils";
 
-/** Team members with photo, role, bio and LinkedIn link. */
+/**
+ * Team members (Our Team page): photo and text side by side, alternating sides,
+ * matched to the live theme's "image with text" rows. Each photo is cropped to
+ * the shape set in the CMS.
+ */
 export function TeamSection({ value: v }: SectionProps) {
   const heading = str(v.heading);
+  const firstLeft = v.firstPhotoSide === "left";
   return (
-    <section className="section">
-      <div className="container">
-        {heading ? <h2 className="section-heading">{heading}</h2> : null}
-        {rows(v.members).map((m, i) => (
-          <div key={i} className="team-row">
-            <div className="team-row__photo">
+    <section className="section team">
+      {heading ? <h2 className="section-heading">{heading}</h2> : null}
+      {rows(v.members).map((m, i) => {
+        const photoLeft = (i % 2 === 0) === firstLeft;
+        const aspect = num(m.photoAspect, 1) || 1;
+        const style = {
+          "--photo-aspect": aspect,
+          "--photo-aspect-mobile": num(m.photoAspectMobile, aspect) || aspect,
+        } as CSSProperties;
+        return (
+          <article key={i} className={photoLeft ? "team-member team-member--photo-left" : "team-member"} style={style}>
+            <div className="team-member__photo">
               {str(m.photo) ? (
                 // eslint-disable-next-line @next/next/no-img-element -- images are pre-sized at import
-                <img src={str(m.photo)!} alt={str(m.name) ?? ""} loading="lazy" />
+                <img src={str(m.photo)!} alt={str(m.name) ?? ""} loading={i === 0 ? undefined : "lazy"} />
               ) : null}
             </div>
-            <div>
+            <div className="team-member__text">
               <h3>{str(m.name)}</h3>
-              {str(m.role) ? <p className="team-row__role">{str(m.role)}</p> : null}
-              {str(m.bio) ? <p style={{ whiteSpace: "pre-line" }}>{str(m.bio)}</p> : null}
+              {str(m.role) ? <p className="team-member__role">{str(m.role)}</p> : null}
+              {str(m.bio) ? <p className="team-member__bio">{str(m.bio)}</p> : null}
               {str(m.linkedin) ? (
-                <a href={str(m.linkedin)!} target="_blank" rel="noopener noreferrer" className="text-link" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-                  <LinkedinIcon width={12} height={12} fill="currentColor" /> LinkedIn
+                <a href={str(m.linkedin)!} target="_blank" rel="noopener noreferrer" className="team-member__link">
+                  LinkedIn
                 </a>
               ) : null}
             </div>
-          </div>
-        ))}
-      </div>
+          </article>
+        );
+      })}
     </section>
   );
 }

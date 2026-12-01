@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { RichText } from "@/components/ui/rich-text";
 import { ServiceCard } from "@/components/cards/service-card";
 import { getRelatedServices, getService, getServiceSlugs } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
 // Only the handles that exist in the CMS are built; any other URL is a 404.
 export const dynamicParams = false;
@@ -17,12 +18,12 @@ export async function generateMetadata({ params }: PageProps<"/products/[handle]
   const { handle } = await params;
   const service = await getService(handle);
   if (!service) return {};
-  const image = service.images.find(Boolean);
-  return {
+  return pageMetadata({
+    path: `/products/${handle}`,
     title: service.seo.title || service.title,
-    description: service.seo.description || service.summary || undefined,
-    openGraph: image ? { images: [image] } : undefined,
-  };
+    description: service.seo.description || service.summary,
+    image: service.images.find(Boolean),
+  });
 }
 
 export default async function ServicePage({ params }: PageProps<"/products/[handle]">) {

@@ -1,34 +1,42 @@
 /* Site forms (matched to the live HulkApps forms). */
 
-/* Forms, matched to the live HulkApps forms (boxed, Arial, letter-spaced labels). */
+/* Live HulkApps box: 600px, 2px #c7c7c7 border, 35px padding (526px fields).
+   The app asks for "Lato" without loading it, so visitors see Arial. */
 .site-form {
-  max-width: 590px;
+  max-width: 600px;
   margin-inline: auto;
-  padding: 36px;
-  border: 1px solid #ccc;
+  padding: 35px 35px 37px;
+  border: 2px solid #c7c7c7;
   font-family: Arial, Helvetica, sans-serif;
   letter-spacing: 1px;
+}
+
+/* The live frame runs 12px past the box (plus the theme's 3px join). */
+.site-form:not(.site-form--plain) {
+  margin-bottom: 15px;
 }
 
 .site-form__title {
   font-family: Arial, Helvetica, sans-serif;
   font-size: 24px;
-  line-height: 30px;
+  line-height: 26.4px;
   font-weight: 700;
-  color: #363a5f;
-  letter-spacing: 1px;
-  margin: 32px 0 12px;
+  color: #394263;
+  letter-spacing: 1.05px;
+  margin: 20px 0 10px;
 }
 
 .site-form__field {
   margin-bottom: 25px;
 }
 
+/* Live HulkApps: 26px label, input 29px below its top, 88px per field. */
 .site-form label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 3px;
   font-size: 14px;
-  line-height: 20px;
+  line-height: 26px;
+  letter-spacing: 1.05px;
   color: #333;
 }
 
@@ -42,13 +50,27 @@
   border-radius: 2px;
   font: inherit;
   font-size: 12px;
-  letter-spacing: 1px;
+  letter-spacing: 0.84px;
+  color: #333;
   background: #fff;
 }
 
+/* Live HulkApps dropdown: no native chevron, a 10×8 navy triangle 10px from the right. */
+.site-form select {
+  appearance: none;
+  padding-right: 30px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8'%3E%3Cpath d='M0 1h10L5 8z' fill='%23394263'/%3E%3C/svg%3E") no-repeat calc(100% - 10px) 50%;
+}
+
 .site-form textarea {
+  display: block;
   height: 50px;
-  resize: vertical;
+  resize: none;
+}
+
+/* Live: single dropdowns get 10px more room below than other fields. */
+.site-form__field:has(> select) {
+  margin-bottom: 35px;
 }
 
 .site-form__phone {
@@ -60,7 +82,7 @@
 .site-form__submit {
   width: 100%;
   height: 40px;
-  margin-top: 23px;
+  margin-top: 25px;
   border: 0;
   border-radius: 2px;
   background: #333;
@@ -68,17 +90,32 @@
   font-family: Arial, Helvetica, sans-serif;
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 1.12px;
   cursor: pointer;
 }
 
+/* Contact form: no box, 526px fields, in a fixed 900px frame on the live site. */
+.site-form--plain {
+  max-width: 526px;
+  /* 39px: field offset inside the live 900px frame; +20px for the blank line the
+     live page leaves under the address above. */
+  padding: 59px 0 52px;
+  border: 0;
+}
+
 @media (max-width: 767px) {
-  .site-form {
-    padding: 20px 16px;
+  /* Live HulkApps on phones: 81px per field (18px gaps), dropdowns 28px. */
+  .site-form__field {
+    margin-bottom: 18px;
   }
 
-  .site-form__phone {
-    gap: 12px;
+  .site-form__field:has(> select) {
+    margin-bottom: 28px;
+  }
+
+  /* Live: fields inset 37px inside the 16px page margin (254px wide at 360px). */
+  .site-form--plain {
+    padding: 58px 37px 52px;
   }
 }
 
