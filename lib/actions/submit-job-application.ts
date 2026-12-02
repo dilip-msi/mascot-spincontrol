@@ -1,5 +1,7 @@
 "use server";
 
+import { sendEmail } from "@/lib/email";
+
 export type ApplicationState = { status: "idle" | "success" | "error"; message: string };
 
 const HR_EMAIL = "hr@mascotspincontrol.in";
@@ -7,18 +9,19 @@ const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 const RESUME_TYPES = [".pdf", ".doc", ".docx"];
 
 /**
- * Receives job applications from /careers/<job> (replaces CareerHire).
- *
- * Validates the fields and the résumé file. Delivery to HR by email needs the
- * company's email provider (FORM_EMAIL_* environment variables), like the other
- * site forms; until then applicants are told to email HR directly.
+ * Receives job applications from /careers/<job> (replaces CareerHire) and
+ * emails them, with the resume attached, to CAREERS_EMAIL_TO (or FORM_EMAIL_TO).
+ * See lib/email.ts for settings.
  */
 export async function submitJobApplication(_prev: ApplicationState, formData: FormData): Promise<ApplicationState> {
   // Honeypot: bots fill every field, people never see this one.
   if (formData.get("company_website")) return { status: "success", message: "Thank you for applying!" };
 
-  const firstName = String(formData.get("firstName") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
+  const value = (name: string) => String(formData.get(name) ?? "").trim();
+  const job = value("job");
+  const firstName = value("firstName");
+  const lastName = value("lastName");
+  const email = value("email");
   const resume = formData.get("resume");
 
   const missing = [!firstName && "First Name", !email && "Email"].filter(Boolean);
@@ -35,13 +38,34 @@ export async function submitJobApplication(_prev: ApplicationState, formData: Fo
     return { status: "error", message: "Your resume is larger than 5 MB. Please upload a smaller file." };
   }
 
-  if (!process.env.FORM_EMAIL_TO) {
+  const fullName = `${firstName} ${lastName}`.trim();
+  const result = await sendEmail({
+    inbox: "careers",
+    subject: `Job application: ${job || "Careers"} – ${fullName}`,
+    rows: [
+      ["Job", job],
+      ["First Name", firstName],
+      ["Last Name", lastName],
+      ["Email", email],
+      ["Phone", value("phone")],
+      ["Resume", `${resume.name} (attached)`],
+      ["Cover Letter", value("coverLetter")],
+    ],
+    replyTo: email,
+    attachments: [
+      {
+        filename: resume.name,
+        type: resume.type || "application/octet-stream",
+        content: await resume.arrayBuffer(),
+      },
+    ],
+  });
+
+  if (!result.ok) {
     return {
       status: "error",
-      message: `Sorry, applications can't be sent from the website yet. Please email your resume to ${HR_EMAIL}.`,
+      message: `Sorry, your application couldn't be sent. Please email your resume to ${HR_EMAIL}.`,
     };
   }
-
-  // Email delivery (with the resume attached) is added once the provider details are supplied.
-  return { status: "error", message: `Applications are not set up yet. Please email your resume to ${HR_EMAIL}.` };
+  return { status: "success", message: "Thank you for applying! Our team will review your application and get back to you." };
 }

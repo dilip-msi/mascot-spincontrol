@@ -44,6 +44,9 @@ export const pageTitle =
  */
 export const pageCrumbs = "mb-[28.5px] pt-px [&_ol]:leading-[22.5px] md:mb-[67px] md:pt-[5px] md:[&_ol]:leading-[18px]";
 
+/** Breadcrumb with nothing under it (its own 26px bar; 23px on phones). Use with pageCrumbs. */
+export const pageCrumbsOnly = "mb-0 md:mb-0 [&_ol]:mb-[0.5px] md:[&_ol]:mb-[3px]";
+
 /* ------------------------------------------------------------------ grids -- */
 
 /** Service cards: 4 across (2 on phones). */

@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -52,3 +53,7 @@ next-env.d.ts
 # reference captures of the live Shopify site (screenshots, raw HTML/JSON); kept locally, not part of the site
 /design-reference/
 
+
+# test output
+/test-results/
+/playwright-report/

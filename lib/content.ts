@@ -1,6 +1,7 @@
 import { createReader } from "@keystatic/core/reader";
 import Markdoc, { type Node } from "@markdoc/markdoc";
 import keystaticConfig from "@/keystatic.config";
+import { getImageSize } from "@/lib/image-size";
 
 /**
  * Read-only access to the CMS content in /content.
@@ -172,6 +173,7 @@ export async function getBlog(slug: string) {
         publishedAt: a.entry.publishedAt,
         author: a.entry.author,
         image: a.entry.image,
+        imageSize: getImageSize(a.entry.image),
         excerpt: a.entry.excerpt,
       }));
     return { slug, ...blog, articles };
@@ -209,6 +211,7 @@ export async function getLatestArticles(blog: string | null, limit: number) {
         publishedAt: a.entry.publishedAt,
         author: a.entry.author,
         image: a.entry.image,
+        imageSize: getImageSize(a.entry.image),
         excerpt: a.entry.excerpt,
       }));
   }, []);

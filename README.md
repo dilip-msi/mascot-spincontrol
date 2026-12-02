@@ -100,4 +100,10 @@ Never commit them.
 | `NEXT_PUBLIC_SITE_URL` | Canonical site URL (defaults to https://mascotspincontrol.in) |
 | `NEXT_PUBLIC_KEYSTATIC_STORAGE` | `cloud` in production (Keystatic Cloud), unset locally |
 | `NEXT_PUBLIC_KEYSTATIC_CLOUD_PROJECT` | Keystatic Cloud project, e.g. `team/project` |
-| `FORM_EMAIL_TO` | Where form submissions are sent (email delivery still to be configured) |
+| `FORM_EMAIL_TO` | Where website form submissions go (in `wrangler.jsonc` → `vars`; testing: dilip@…, production: info@…) |
+| `CAREERS_EMAIL_TO` | Where job applications go, résumé attached (testing: dilip@…, production: hr@…) |
+| `FORM_EMAIL_FROM` | Sender address on the onboarded domain (website@mascotspincontrol.in) |
+
+Email is sent with **Cloudflare Email Service** through the Worker's `EMAIL` binding (`send_email` in
+`wrangler.jsonc`); no API key. On the Workers Free plan it delivers only to destination addresses verified in
+the Cloudflare account. Locally the binding is simulated: emails are printed and saved under `.wrangler/tmp/email/`.

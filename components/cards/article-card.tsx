@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InlineText } from "@/components/ui/inline-text";
 import { formatDate } from "@/lib/format";
 import { textLink } from "@/components/ui/styles";
 
@@ -9,6 +10,8 @@ export type ArticleCardData = {
   publishedAt: string;
   author?: string;
   image: string | null;
+  /** Pixel size of the image, so it can reserve its space before loading. */
+  imageSize?: { width: number; height: number } | null;
   excerpt: string;
 };
 
@@ -31,7 +34,9 @@ export function ArticleCard({ article, showAuthor = false }: { article: ArticleC
       {showAuthor && article.author ? <div className="-mt-2 mb-3 text-[13px] italic">Written by {article.author}</div> : null}
       {/* Fixed height keeps the cards' "Continue reading" links aligned (live: 106px, phones too). */}
       {article.excerpt ? (
-        <p className="mb-[19px] min-h-[106px] text-[16px] leading-[24px]">{article.excerpt}</p>
+        <p className="mb-[19px] min-h-[106px] text-[16px] leading-[24px]">
+          <InlineText text={article.excerpt} />
+        </p>
       ) : null}
       <Link href={href} className={textLink}>
         Continue reading

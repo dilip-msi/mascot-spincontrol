@@ -15,7 +15,21 @@
       "binding": "WORKER_SELF_REFERENCE",
       "service": "mascot-spincontrol"
     }
-  ]
+  ],
+  // Cloudflare Email Service: website forms and job applications are emailed
+  // from the Worker (lib/email.ts). On the Workers Free plan it delivers only to
+  // destination addresses verified in the Cloudflare account. Locally the binding
+  // is simulated (the email is printed, not sent); add "remote": true to send
+  // real email while testing.
+  "send_email": [{ "name": "EMAIL" }],
+  // Email settings (not secret). TESTING: everything goes to dilip@ until the
+  // site goes live; then FORM_EMAIL_TO = info@…, CAREERS_EMAIL_TO = hr@….
+  "vars": {
+    "FORM_EMAIL_FROM": "website@mascotspincontrol.in",
+    "FORM_EMAIL_FROM_NAME": "Mascot Spincontrol Website",
+    "FORM_EMAIL_TO": "dilip@mascotspincontrol.in",
+    "CAREERS_EMAIL_TO": "dilip@mascotspincontrol.in"
+  }
   // Deliberately no R2/KV/D1/Images bindings: every page is prerendered at build
   // time and served from static assets, which keeps the site on the free plan.
 }
