@@ -8,6 +8,7 @@ export const sections = fields.blocks(
       label: "Hero banner (image with title)",
       schema: fields.object({
         image: imageField("Image", "banners"),
+        mobileImage: imageField("Phone image (optional)", "banners"),
         heading: fields.text({ label: "Title on the image" }),
         height: fields.integer({ label: "Height on desktop (px)", defaultValue: 513 }),
         aspectRatio: fields.number({
@@ -15,6 +16,7 @@ export const sections = fields.blocks(
           description: "e.g. 2.78 for a wide banner. When set, it replaces the height above.",
         }),
         mobileAspectRatio: fields.number({ label: "Shape on phones (width ÷ height, optional)" }),
+        darken: fields.checkbox({ label: "Darken the image (helps the title stand out)", defaultValue: false }),
       }),
     },
     pageHeader: {
@@ -25,6 +27,8 @@ export const sections = fields.blocks(
           description: "Turn off when a banner above already shows the title.",
           defaultValue: true,
         }),
+        showBreadcrumb: fields.checkbox({ label: "Show the breadcrumb", defaultValue: true }),
+        spaceBelow: fields.checkbox({ label: "Space below the title", defaultValue: true }),
       }),
     },
     slideshow: {
@@ -45,6 +49,8 @@ export const sections = fields.blocks(
     featuredText: {
       label: "Section title",
       schema: fields.object({
+        overline: fields.text({ label: "Small capitals line above the title (optional)" }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: true }),
         heading: fields.text({ label: "Title" }),
         text: fields.text({ label: "Text under the title (optional)", multiline: true }),
         style: fields.select({
@@ -55,6 +61,7 @@ export const sections = fields.blocks(
           ],
           defaultValue: "plain",
         }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: false }),
         background,
       }),
     },
@@ -89,6 +96,7 @@ export const sections = fields.blocks(
         }),
         spaceAbove: fields.checkbox({ label: "Space above", defaultValue: true }),
         spaceBelow: fields.checkbox({ label: "Space below", defaultValue: true }),
+        highlight: fields.checkbox({ label: "Show the text in a brown box (white text)", defaultValue: false }),
         background,
       }),
     },
@@ -104,6 +112,25 @@ export const sections = fields.blocks(
           ],
           defaultValue: "right",
         }),
+        layout: fields.select({
+          label: "Layout",
+          options: [
+            { label: "Wide image (2:1), text beside it", value: "wide" },
+            { label: "Half and half (image 5:4), text centred", value: "half" },
+            { label: "Centred 1000px column (image and text side by side)", value: "medium" },
+          ],
+          defaultValue: "wide",
+        }),
+        imageAspectRatio: fields.number({
+          label: "Centred column: image shape on desktop (width ÷ height)",
+          defaultValue: 1.7857,
+        }),
+        mobileAspectRatio: fields.number({
+          label: "Half / centred: image shape on phones (width ÷ height)",
+          defaultValue: 1,
+        }),
+        spaceAbove: fields.checkbox({ label: "Centred column: space above", defaultValue: false }),
+        spaceBelow: fields.checkbox({ label: "Centred column: space below", defaultValue: false }),
         heading: fields.text({ label: "Heading" }),
         body: richText("Text", "sections"),
         ...buttonFields,
@@ -115,6 +142,14 @@ export const sections = fields.blocks(
       schema: fields.object({
         label: fields.text({ label: "Label", validation: { isRequired: true } }),
         href: fields.text({ label: "Link", validation: { isRequired: true } }),
+        style: fields.select({
+          label: "Look",
+          options: [
+            { label: "Brown button (centred)", value: "button" },
+            { label: "Underlined text link (left)", value: "link" },
+          ],
+          defaultValue: "button",
+        }),
         size: fields.select({
           label: "Size",
           options: [
@@ -206,6 +241,7 @@ export const sections = fields.blocks(
           options: [
             { label: "Cards with a brown title bar", value: "cards" },
             { label: "Plain videos", value: "plain" },
+            { label: "Small squares (300px)", value: "squares" },
           ],
           defaultValue: "cards",
         }),
@@ -277,6 +313,16 @@ export const sections = fields.blocks(
       label: "Accordion (claims / FAQ)",
       schema: fields.object({
         heading: fields.text({ label: "Heading" }),
+        width: fields.select({
+          label: "Width",
+          options: [
+            { label: "Full (1200px)", value: "full" },
+            { label: "Medium (800px)", value: "medium" },
+          ],
+          defaultValue: "full",
+        }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: false }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: true }),
         items: fields.array(
           fields.object({
             title: fields.text({ label: "Row title", validation: { isRequired: true } }),
@@ -307,6 +353,58 @@ export const sections = fields.blocks(
           defaultValue: "There are no open positions right now.",
         }),
         note: richText("Text below the list (e.g. where to send a resume)", "sections"),
+      }),
+    },
+    campaign: {
+      label: "Campaign (logo, badge title, text, button)",
+      schema: fields.object({
+        logo: imageField("Logo above the title (optional)", "sections"),
+        badge: fields.text({ label: "Title in a brown badge (e.g. #MakeBeautySafeInIndia)" }),
+        body: richText("Text (centred)", "sections"),
+        buttonLabel: fields.text({ label: "Button label" }),
+        buttonLink: fields.text({ label: "Button link" }),
+      }),
+    },
+    imageGrid: {
+      label: "Image grid (pictures with titles)",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        columns: fields.integer({ label: "Pictures per row on desktop", defaultValue: 3 }),
+        mobileColumns: fields.integer({ label: "Pictures per row on phones", defaultValue: 2 }),
+        shape: fields.select({
+          label: "Picture shape",
+          options: [
+            { label: "Square", value: "square" },
+            { label: "Landscape (3:2)", value: "landscape" },
+          ],
+          defaultValue: "square",
+        }),
+        imageWidth: fields.integer({ label: "Picture width in px (0 = full column)", defaultValue: 0 }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: false }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: false }),
+        items: fields.array(
+          fields.object({
+            image: imageField("Picture", "sections"),
+            title: fields.text({ label: "Title" }),
+            subtitle: fields.text({ label: "Subtitle (bold italic, optional)" }),
+            text: fields.text({ label: "Text (optional)", multiline: true }),
+          }),
+          { label: "Pictures", itemLabel: (p) => p.fields.title.value || "Picture" },
+        ),
+      }),
+    },
+    youtubeShorts: {
+      label: "YouTube Shorts (2 per row)",
+      schema: fields.object({
+        channelName: fields.text({ label: "Channel name" }),
+        channelUrl: fields.url({ label: "Channel URL" }),
+        shorts: fields.array(
+          fields.object({
+            title: fields.text({ label: "Title" }),
+            youtubeUrl: fields.url({ label: "YouTube Shorts URL" }),
+          }),
+          { label: "Shorts", itemLabel: (p) => p.fields.title.value || "Short" },
+        ),
       }),
     },
     form: {

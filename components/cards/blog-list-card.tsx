@@ -7,15 +7,14 @@ import { formatDate } from "@/lib/format";
 
 /**
  * A post on a blog's listing page (/blogs/<blog>), matched to the live theme:
- * the image keeps its own shape (2:1, or square), a small 15px title, then
- * date, author, excerpt and "Continue reading". The card is as tall as its
- * content, so the masonry columns of the listing interlock; the gap between
- * cards comes from the list (none after the last card in a column).
+ * every image is cropped to 2:1 so cards stay consistent, a small 15px title, then
+ * date, author, excerpt and "Continue reading". Cards fill their grid row, and
+ * "Continue reading" sits at the bottom so every row lines up.
  */
 export function BlogListCard({ article }: { article: ArticleCardData }) {
   const href = `/blogs/${article.blog}/${article.slug}`;
   return (
-    <article className="pb-[2px]">
+    <article className="flex h-full flex-col pb-[2px]">
       {article.image ? (
         <Link href={href} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element -- images are pre-sized at import */}
@@ -25,7 +24,7 @@ export function BlogListCard({ article }: { article: ArticleCardData }) {
             loading="lazy"
             width={article.imageSize?.width}
             height={article.imageSize?.height}
-            className="h-auto w-full"
+            className="aspect-[2] h-auto w-full object-cover"
           />
         </Link>
       ) : null}
@@ -42,7 +41,9 @@ export function BlogListCard({ article }: { article: ArticleCardData }) {
           <InlineText text={article.excerpt} />
         </div>
       ) : null}
-      <Link href={href} className={cn(textLink, "mt-[18px]")}>
+      {/* Pushes "Continue reading" to the bottom so it lines up across a row. */}
+      <div className="flex-1" />
+      <Link href={href} className={cn(textLink, "mt-[18px] self-start")}>
         Continue reading
       </Link>
     </article>

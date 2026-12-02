@@ -5,6 +5,8 @@ defaultSeo:
 shareImage: "/images/brand/shareImage.png"
 brochureFile: "/files/brochureFile.pdf"
 analytics:
-  gtmId: ""
-  clarityId: ""
-  linkedinPartnerId: ""
+  gtmId: "GTM-MBBQ75W"
+  googleTagIds: "G-MMYJ0F42YY, AW-11302602143"
+  metaPixelId: "1308750743640669"
+  clarityId: "itduegfbft, itgtl0wujs"
+  linkedinPartnerId: "5039577"

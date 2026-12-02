@@ -14,7 +14,18 @@ export function RichTextSection({ value: v }: SectionProps) {
   const noSpaceAbove = v.spaceAbove === false;
   return (
     <section className={cn(sectionClass(v), noSpaceAbove && flushTop, v.spaceBelow === false && flushBottom)}>
-      <div className={cn(v.width === "narrow" ? containerNarrow : container, v.align === "center" && "text-center")}>
+      <div
+        className={cn(
+          // Turnkey Advice closing note: a brown box across the whole page width inside
+          // the section padding (live: 1344px at 1440), not limited to the 1200px column.
+          v.highlight === true
+            ? "-my-1 w-full bg-accent p-5 text-white [&_a]:text-white"
+            : v.width === "narrow"
+              ? containerNarrow
+              : container,
+          v.align === "center" && "text-center",
+        )}
+      >
         {heading ? <h2 className={cn(sectionHeading, noSpaceAbove && flushTopHeading)}>{heading}</h2> : null}
         <RichText content={v.body} className={v.paragraphSpacing === "wide" ? "rich-text rich-text--wide" : undefined} />
       </div>

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogListCard } from "@/components/cards/blog-list-card";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { Masonry } from "@/components/ui/masonry";
 import { container, flushBottom, pageCrumbs, pageCrumbsOnly, section, sectionHeading } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { getBlog, getBlogSlugs } from "@/lib/content";
@@ -66,7 +65,12 @@ export default async function BlogPage({ params }: PageProps<"/blogs/[blog]">) {
       <section className={cn(section, "pt-0")}>
         <div className={container}>
           {blog.articles.length > 0 ? (
-            <Masonry items={blog.articles.map((a) => <BlogListCard key={a.slug} article={a} />)} />
+            // Plain rows: every card in a row is the same height, so images line up.
+            <div className="grid gap-y-8 md:grid-cols-3 md:gap-x-8">
+              {blog.articles.map((a) => (
+                <BlogListCard key={a.slug} article={a} />
+              ))}
+            </div>
           ) : (
             // Empty blog (live): the message sits 68px below the title section.
             <p className="mt-[68px] -mb-1 text-center">No articles found.</p>

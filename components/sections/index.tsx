@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { AccordionSection } from "./accordion";
 import { ButtonSection } from "./button";
+import { CampaignSection } from "./campaign";
 import { CollectionListSection } from "./collection-list";
 import { FeaturedBlogSection } from "./featured-blog";
 import { FeaturedCollectionSection } from "./featured-collection";
@@ -19,6 +20,8 @@ import { TestimonialsSection } from "./testimonials";
 import { VideoSection } from "./video";
 import { VideoFileSection } from "./video-file";
 import { VideoGridSection } from "./video-grid";
+import { YouTubeShortsSection } from "./youtube-shorts";
+import { ImageGridSection } from "./image-grid";
 import type { Row, SectionContext, SectionProps } from "./utils";
 
 /**
@@ -48,6 +51,9 @@ const registry: Record<string, ComponentType<SectionProps>> = {
   accordion: AccordionSection,
   map: MapSection,
   jobList: JobListSection,
+  campaign: CampaignSection,
+  youtubeShorts: YouTubeShortsSection,
+  imageGrid: ImageGridSection,
   form: FormSection,
 };
 
@@ -55,11 +61,13 @@ type Block = { discriminant: string; value: Row };
 
 export function Sections({ blocks, context = {} }: { blocks: unknown; context?: SectionContext }) {
   if (!Array.isArray(blocks)) return null;
+  const visibleTitle = (blocks as Block[]).some((b) => b.discriminant === "pageHeader" && b.value?.showTitle !== false);
+  const ctx = { ...context, visibleTitle };
   return (
     <>
       {(blocks as Block[]).map((block, i) => {
         const Section = registry[block.discriminant];
-        return Section ? <Section key={i} value={block.value} isFirst={i === 0} context={context} /> : null;
+        return Section ? <Section key={i} value={block.value} isFirst={i === 0} context={ctx} /> : null;
       })}
     </>
   );

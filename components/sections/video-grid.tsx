@@ -19,6 +19,15 @@ const cardsClass = cn(
 
 const plainClass = "grid grid-cols-[1fr] gap-8 md:grid-cols-[repeat(var(--columns,2),minmax(0,1fr))]";
 
+/*
+ * Pledge With Us (was the POWR app): 300px square players from the left of the
+ * container, 10px apart, with a soft shadow; phones stack them full width.
+ */
+/** Live (POWR gallery): 300px squares inside 8px of padding; centred one per row on phones. */
+const squaresClass =
+  "grid grid-cols-[300px] justify-center gap-[10px] py-2 xs:grid-cols-[repeat(auto-fill,300px)] xs:justify-start";
+const squareClass = "[box-shadow:0_2px_6px_rgb(0_0_0/0.12)] [&>div]:aspect-square";
+
 /**
  * A card: title bar above the player. The player (YouTubeEmbed's wrapper div) is
  * a fixed 250px tall; on phones it is inset 5px.
@@ -33,6 +42,24 @@ const captionClass = "grid h-[46px] place-items-center bg-brand text-[18px] text
 /** Grid of YouTube videos, as titled cards or plain players ("Our Videos" page). */
 export function VideoGridSection({ value: v }: SectionProps) {
   const heading = str(v.heading);
+  if (v.style === "squares") {
+    return (
+      <section className="pt-[19px] pb-0">
+        <div className={container}>
+          {heading ? <h2 className={sectionHeading}>{heading}</h2> : null}
+          <div className={squaresClass}>
+            {rows(v.videos).map((video, i) =>
+              str(video.youtubeUrl) ? (
+                <div key={i} className={squareClass}>
+                  <YouTubeEmbed url={str(video.youtubeUrl)!} title={str(video.title) ?? "Video"} />
+                </div>
+              ) : null,
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
   const cards = v.style !== "plain";
   return (
     <section className={section}>

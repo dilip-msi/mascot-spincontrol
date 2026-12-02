@@ -47,6 +47,18 @@ const nextConfig: NextConfig = {
       { source: "/a/careers/jobs/104569/:path*", destination: "/careers/consultant-dermatologist", permanent: true },
       { source: "/a/careers", destination: "/pages/careers", permanent: true },
       { source: "/a/careers/:path*", destination: "/pages/careers", permanent: true },
+      // Copied from Shopify admin → Content → Menus → URL redirects. The two product targets
+      // there are drafts (404 on live), so they point at the active versions instead.
+      { source: "/pages/what-do-we-do", destination: "/pages/what-we-do", permanent: true },
+      { source: "/pages/brochure-form", destination: "/pages/brochure", permanent: true },
+      { source: "/pages/our-campaign", destination: "/pages/pledge-with-us", permanent: true },
+      { source: "/pages/volunteer-opportunities", destination: "/pages/volunteer-opportunity", permanent: true },
+      { source: "/blogs/news", destination: "/blogs/latest-posts", permanent: true },
+      { source: "/blogs/news/:path*", destination: "/blogs/latest-posts", permanent: true },
+      { source: "/pages/turnkey-advise-text", destination: "/pages/turnkey-advise", permanent: true },
+      { source: "/collections/best-sellers", destination: "/collections/product-testing", permanent: true },
+      { source: "/products/open-patch-test-8-days", destination: "/products/opthalmologically-tested-can-vary-depending-on-product", permanent: true },
+      { source: "/products/closed-patch-test-8-days", destination: "/products/hripthuman-repeat-insult-patch-test-41-days", permanent: true },
     ];
   },
 };

@@ -65,11 +65,21 @@ export default async function ContentPage({ params }: PageProps<"/pages/[handle]
           <div className={pageCrumbs}>
             <Breadcrumbs items={crumbs} />
           </div>
-          {page.showTitle ? <h1 className={pageTitle}>{page.title}</h1> : <h1 className={visuallyHidden}>{page.title}</h1>}
-          <RichText content={page.body} />
+          {page.showTitle ? (
+            <h1 className={pageTitle}>{page.title}</h1>
+          ) : before && bannerTitleFirst(page.sections) ? null : (
+            <h1 className={visuallyHidden}>{page.title}</h1>
+          )}
+          <RichText content={page.body} className="rich-text rich-text--page" />
         </div>
       </section>
       {!before ? <Sections blocks={page.sections} context={context} /> : null}
     </>
   );
+}
+
+/** The first section is a banner with its own title, which then serves as the page heading. */
+function bannerTitleFirst(blocks: unknown): boolean {
+  const first = Array.isArray(blocks) ? (blocks[0] as { discriminant?: string; value?: { heading?: string } }) : undefined;
+  return first?.discriminant === "heroBanner" && Boolean(first.value?.heading);
 }

@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 
 /** Privacy-friendly YouTube player (youtube-nocookie.com), lazy-loaded. */
 
-function youtubeId(url: string) {
+export function youtubeId(url: string) {
   return url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1] ?? null;
 }
 

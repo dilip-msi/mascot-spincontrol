@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { visuallyHidden } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { num, str, type SectionProps } from "./utils";
 
@@ -9,7 +10,7 @@ const titleClass = cn(
 );
 
 /** Full-width banner image with a title over it (About Us, Our Team, blogs). */
-export function HeroBannerSection({ value: v, isFirst }: SectionProps) {
+export function HeroBannerSection({ value: v, isFirst, context }: SectionProps) {
   const heading = str(v.heading);
   const Tag = isFirst ? "h1" : "h2";
   // A set shape (width ÷ height) scales with the screen, like the live theme;
@@ -31,15 +32,24 @@ export function HeroBannerSection({ value: v, isFirst }: SectionProps) {
       style={style}
     >
       {str(v.image) ? (
-        // eslint-disable-next-line @next/next/no-img-element -- full-bleed banner
-        <img
-          src={str(v.image)!}
-          alt=""
-          fetchPriority={isFirst ? "high" : undefined}
-          className="absolute inset-0 size-full object-cover"
-        />
+        // A separate phone image (live "mobile image") replaces the desktop one below 768px.
+        <picture className="contents">
+          {str(v.mobileImage) ? <source media="(max-width: 767px)" srcSet={str(v.mobileImage)!} /> : null}
+          <img
+            src={str(v.image)!}
+            alt=""
+            fetchPriority={isFirst ? "high" : undefined}
+            className="absolute inset-0 size-full object-cover"
+          />
+        </picture>
       ) : null}
-      {heading ? <Tag className={titleClass}>{heading}</Tag> : null}
+      {v.darken === true ? <div className="absolute inset-0 bg-black/30" aria-hidden="true" /> : null}
+      {heading ? (
+        <Tag className={titleClass}>{heading}</Tag>
+      ) : isFirst && context.title && !context.visibleTitle ? (
+        // Title is part of the banner image (Pledge With Us): keep a page heading for screen readers and SEO.
+        <h1 className={visuallyHidden}>{context.title}</h1>
+      ) : null}
     </section>
   );
 }

@@ -22,10 +22,15 @@ export function FeaturedTextSection({ value: v }: SectionProps) {
   }
 
   return (
-    <section className={cn(sectionClass(v), "pb-0")}>
-      <div className={container}>
-        {heading ? <h2 className={cn(sectionHeading, text ? "mb-4 md:mb-4" : "mb-0 md:mb-0")}>{heading}</h2> : null}
-        {text ? <p className="text-center">{text}</p> : null}
+    <section className={cn(sectionClass(v), v.spaceAbove === false && "pt-0", v.spaceBelow !== true && "pb-0")}>
+      <div className={cn(container, "text-center")}>
+        {str(v.overline) ? (
+          <p className="mb-[6px] text-[13px] leading-[17.33px] tracking-[1.5px] uppercase md:mb-[6px] md:text-[12px] md:leading-[16px]">
+            {str(v.overline)}
+          </p>
+        ) : null}
+        {heading ? <h2 className={cn(sectionHeading, text ? "mb-[6px] md:mb-[5px]" : "mb-0 md:mb-0")}>{heading}</h2> : null}
+        {text ? <p className={cn("text-center", heading && "mx-auto max-w-[650px]")}>{text}</p> : null}
       </div>
     </section>
   );

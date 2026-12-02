@@ -16,6 +16,8 @@ export type SectionContext = {
   /** Page title (used by the "Breadcrumb & page title" block). */
   title?: string;
   crumbs?: Crumb[];
+  /** Set by <Sections>: a "Breadcrumb & page title" block shows the title visibly. */
+  visibleTitle?: boolean;
 };
 
 /** Props every section component receives. */

@@ -1,5 +1,5 @@
 import { Carousel } from "@/components/ui/carousel";
-import { container, section, sectionHeading } from "@/components/ui/styles";
+import { section, sectionHeading } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { num, rows, str, type SectionProps } from "./utils";
 
@@ -28,7 +28,10 @@ export function LogoGridSection({ value: v }: SectionProps) {
     return (
       <section className={section}>
         {heading ? <h2 className={sectionHeading}>{heading}</h2> : null}
-        <div className={cn(container, "grid grid-cols-2 items-center gap-6 md:grid-cols-6")}>{items}</div>
+        {/* Live (Client Logo page): 6 across the full page width, 32px apart (2 across, 16px on phones). */}
+        <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] items-center gap-4 md:grid-cols-[repeat(6,minmax(0,1fr))] md:gap-8">
+          {items}
+        </div>
       </section>
     );
   }

@@ -198,4 +198,66 @@
   .rich-text--wide p:last-child {
     margin-bottom: 0;
   }
+
+  /* Shopify page text (Privacy Policy, Claims…), as the live theme spaces it:
+     paragraphs padded 12px below (32px desktop), headings 22px (28px desktop)
+     with padding that the negative margins partly cancel, list rows 1.7 high. */
+  .rich-text--page {
+    & p {
+      margin: 0;
+      padding-bottom: 12px;
+
+      @variant md {
+        padding-bottom: 32px;
+      }
+    }
+
+    & p:last-child {
+      padding-bottom: 0;
+    }
+
+    & :is(h2, h3) {
+      margin: -5.5px 0;
+      padding: 6.25px 0;
+
+      @variant md {
+        margin: -7px 0;
+        padding: 16px 0;
+      }
+    }
+
+    & h2 {
+      font-size: 22px;
+      line-height: 27.5px;
+      letter-spacing: 0.55px;
+
+      @variant md {
+        font-size: 28px;
+        line-height: 35px;
+        letter-spacing: 0.7px;
+      }
+    }
+
+    & h3 {
+      font-size: 18px;
+      line-height: 24px;
+
+      @variant md {
+        font-size: 20px;
+        line-height: 26.67px;
+      }
+    }
+
+    & li {
+      line-height: 1.7;
+    }
+
+    & :is(ul, ol) {
+      margin-bottom: 12px;
+
+      @variant md {
+        margin-bottom: 32px;
+      }
+    }
+  }
 }

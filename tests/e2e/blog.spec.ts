@@ -83,21 +83,23 @@ test.describe("blog listing", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test("lays posts out in masonry columns on desktop and one column on phones", async ({ page, isMobile }) => {
+  test("lays posts out in aligned rows of three on desktop and one column on phones", async ({ page, isMobile }) => {
     await loadAllImages(page);
     const boxes = await Promise.all((await cards(page).all()).map((c) => c.boundingBox()));
     if (isMobile) {
       expect(new Set(boxes.map((b) => Math.round(b!.x))).size).toBe(1);
       for (let i = 1; i < boxes.length; i++) expect(boxes[i]!.y).toBeGreaterThan(boxes[i - 1]!.y);
     } else {
-      // Post 1, 2, 3 start the three columns; post 4 sits under post 1, post 5 under post 2.
-      const [p1, p2, p3, p4, p5] = boxes.slice(0, 5).map((b) => b!);
-      expect(new Set([p1.y, p2.y, p3.y].map(Math.round)).size).toBe(1);
+      // Each row of three starts at the same y and has the same height.
+      const [p1, p2, p3, p4, p5, p6] = boxes.slice(0, 6).map((b) => b!);
+      for (const row of [[p1, p2, p3], [p4, p5, p6]]) {
+        expect(new Set(row.map((b) => Math.round(b.y))).size).toBe(1);
+        expect(new Set(row.map((b) => Math.round(b.height))).size).toBe(1);
+      }
       expect(p1.x).toBeLessThan(p2.x);
       expect(p2.x).toBeLessThan(p3.x);
       expect(Math.round(p4.x)).toBe(Math.round(p1.x));
       expect(p4.y).toBeGreaterThan(p1.y + p1.height);
-      expect(Math.round(p5.x)).toBe(Math.round(p2.x));
     }
   });
 
@@ -129,11 +131,12 @@ test.describe("blog posts", () => {
     });
   }
 
-  test("'Continue reading' links to two other posts that exist", async ({ page, request }) => {
+  // As on live: a post in the middle of the list shows 3 others (older, newest, newer).
+  test("'Continue reading' links to three other posts that exist", async ({ page, request }) => {
     await page.goto(`${LISTING}/${POSTS[5][0]}`);
     const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "Continue reading" }) });
     const hrefs = await section.locator("h3 a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-    expect(hrefs).toHaveLength(2);
+    expect(hrefs).toHaveLength(3);
     for (const href of hrefs) {
       expect(href).not.toContain(POSTS[5][0]);
       expect((await request.get(href!)).status()).toBe(200);

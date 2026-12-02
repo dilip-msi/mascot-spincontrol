@@ -13,8 +13,8 @@ const socialHover: Record<keyof typeof socialIcons, string> = {
 };
 
 /*
- * Live desktop footer (from its top edge): headings at 59px, text 96px, social
- * icons 257px, bottom row 328px, footer 416px tall. Live phone footer: stacked,
+ * Live desktop footer (from its top edge): headings at 59px, text 96px, bottom
+ * row 328px, footer 416px tall at 1440px. Live phone footer: stacked,
  * centred blocks; 16px headings; 27px link rows; 44×56 social tap targets with
  * 20px icons.
  */
@@ -45,35 +45,44 @@ export async function SiteFooter() {
 
   return (
     <>
-      <footer className="bg-brand px-4 pt-4 pb-[31px] text-center text-white md:px-12 md:pt-[59px] md:pb-16 md:text-start">
-        {/* Live footer columns start at x = 64 / 632 / 944 (each text block ≤400px). */}
-        <div className="grid grid-cols-[1fr] gap-0 md:grid-cols-[minmax(0,568px)_minmax(0,312px)_minmax(0,400px)] md:pl-4">
+      <footer className="bg-brand px-4 pt-4 pb-[31px] text-center text-white md:px-12 md:pt-[43px] md:pb-16 md:text-start">
+        {/*
+         * Live: three flexible columns (35% / 30% / 35%) with 16px padding. The first
+         * column's text sits left (max 400px); the others are centred in their column
+         * (Quick links as wide as its longest link, Address up to 400px).
+         */}
+        <div className="grid grid-cols-[1fr] gap-0 md:grid-cols-[35fr_30fr_35fr] md:pb-4">
           {footer.columns.map((column, i) => (
-            <div key={i} className="pt-3 pb-7 md:py-0">
-              {column.heading ? (
-                <h2 className="mb-3 text-[16px] leading-[21.33px] tracking-[0.4px] md:mb-[11px] md:text-[19px] md:leading-[25.33px] md:tracking-[0.475px] md:whitespace-nowrap">
-                  {column.heading}
-                </h2>
-              ) : null}
-              {column.boldText ? (
-                <p className="font-bold whitespace-pre-line md:max-w-[400px]">{column.boldText}</p>
-              ) : null}
-              {column.text ? <p className="md:max-w-[400px]">{column.text}</p> : null}
-              {column.links.length > 0 ? (
-                <ul className="leading-[19px]">
-                  {column.links.map((l, j) => (
-                    <li key={j} className={j > 0 ? "mt-2 md:mt-0" : undefined}>
-                      <Link href={l.href}>{l.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {column.showSocial ? social : null}
+            <div key={i} className="pt-3 pb-7 md:p-4">
+              <div
+                className={cn(
+                  "md:max-w-[400px]",
+                  i > 0 && (column.links.length > 0 ? "md:mx-auto md:w-fit" : "md:mx-auto md:w-full"),
+                )}
+              >
+                {column.heading ? (
+                  <h2 className="mb-3 text-[16px] leading-[21.33px] tracking-[0.4px] md:mb-[11px] md:text-[19px] md:leading-[25.33px] md:tracking-[0.475px] md:whitespace-nowrap">
+                    {column.heading}
+                  </h2>
+                ) : null}
+                {column.boldText ? <p className="font-bold whitespace-pre-line">{column.boldText}</p> : null}
+                {column.text ? <p>{column.text}</p> : null}
+                {column.links.length > 0 ? (
+                  <ul className="leading-[19px]">
+                    {column.links.map((l, j) => (
+                      <li key={j} className={j > 0 ? "mt-2 md:mt-0" : undefined}>
+                        <Link href={l.href}>{l.label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {column.showSocial ? social : null}
+              </div>
             </div>
           ))}
         </div>
         {/* Bottom row (held "Powered by Shopify" on the live site): same height, editable text. */}
-        <div className="mt-4 min-h-6 text-center text-[15px] leading-[24px] md:mt-[47px]">{footer.bottomText}</div>
+        <div className="mt-4 min-h-6 text-center text-[15px] leading-[24px]">{footer.bottomText}</div>
       </footer>
 
       {footer.whatsappNumber ? (

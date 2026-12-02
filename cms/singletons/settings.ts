@@ -18,7 +18,12 @@ export const settings = singleton({
     analytics: fields.object(
       {
         gtmId: fields.text({ label: "Google Tag Manager ID (GTM-…)" }),
-        clarityId: fields.text({ label: "Microsoft Clarity project ID" }),
+        googleTagIds: fields.text({
+          label: "Google Analytics / Ads IDs (G-…, AW-…)",
+          description: "Separate several IDs with commas.",
+        }),
+        metaPixelId: fields.text({ label: "Meta (Facebook/Instagram) pixel ID" }),
+        clarityId: fields.text({ label: "Microsoft Clarity project ID(s)", description: "Separate several IDs with commas." }),
         linkedinPartnerId: fields.text({ label: "LinkedIn Insight partner ID" }),
       },
       { label: "Analytics" },

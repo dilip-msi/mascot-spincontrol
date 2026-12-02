@@ -11,12 +11,12 @@ const thumbs = {
   title: "text-[16px] leading-[22px] tracking-[0.5px] md:text-[20px] md:leading-[26.67px]",
 };
 
-/** Large square tiles: 3 across (2 on phones). */
+/** Large square tiles: 3 across (2 on phones). Live leaves a tall gap under each title (Product Testing). */
 const tiles = {
-  list: "grid grid-cols-[1fr_1fr] gap-4 md:grid-cols-3 md:gap-8",
+  list: "grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-3 md:grid-cols-[repeat(3,minmax(0,1fr))] md:gap-8",
   link: "text-center",
   image: "mb-3 aspect-square w-full object-cover",
-  title: "text-[20px] leading-[26px]",
+  title: "min-h-[45px] text-[18px] leading-[24px] md:min-h-0 md:pb-[52px] md:text-[20px] md:leading-[26.67px]",
 };
 
 /** Links to collections, as small thumbnails or large tiles. */

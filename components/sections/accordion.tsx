@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { rows, str, type SectionProps } from "./utils";
 
 const summaryClass = cn(
-  "flex cursor-pointer list-none items-center justify-between gap-4 py-4",
+  "flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-4",
   "text-[13px] tracking-[1px] uppercase",
   "[&::-webkit-details-marker]:hidden",
 );
@@ -21,8 +21,8 @@ const paragraphClass = "mb-3 whitespace-pre-line";
 export function AccordionSection({ value: v }: SectionProps) {
   const heading = str(v.heading);
   return (
-    <section className={cn(section, !heading && "pt-0")}>
-      <div className={container}>
+    <section className={cn(section, !heading && v.spaceAbove !== true && "pt-0", v.spaceBelow === false && "pb-0")}>
+      <div className={v.width === "medium" ? "mx-auto max-w-[800px]" : container}>
         {heading ? <h2 className={sectionHeading}>{heading}</h2> : null}
         <div className="border-t border-t-hairline">
           {rows(v.items).map((item, i) => (
@@ -31,7 +31,7 @@ export function AccordionSection({ value: v }: SectionProps) {
                 {str(item.title)}
                 <ChevronDown className={chevronClass} />
               </summary>
-              <div className="pb-6">
+              <div className="px-4 pb-6">
                 {str(item.highlight) ? <p className={cn(paragraphClass, "font-bold")}>{str(item.highlight)}</p> : null}
                 {str(item.body) ? <p className={paragraphClass}>{str(item.body)}</p> : null}
                 {str(item.linkLabel) && str(item.linkHref) ? (
