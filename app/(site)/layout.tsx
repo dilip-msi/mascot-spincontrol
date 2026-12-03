@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Montserrat, Nunito_Sans, Work_Sans } from "next/font/google";
+import { Analytics } from "@/components/layout/analytics";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getSettings } from "@/lib/content";
@@ -24,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const settings = await getSettings();
   return (
     <html
       lang="en"
@@ -34,6 +36,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
+        <Analytics settings={settings?.analytics} />
       </body>
     </html>
   );

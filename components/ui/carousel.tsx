@@ -1,7 +1,51 @@
 "use client";
 
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import { ChevronLeft, ChevronRight } from "./icons";
+
+export type CarouselVariant = "default" | "outside" | "theme";
+
+/**
+ * Classes for a round prev/next arrow, vertically centred on its (relative) parent.
+ * Also used by the slideshow, which has the "theme" arrows.
+ */
+export function carouselArrow(variant: CarouselVariant, side: "prev" | "next") {
+  const prev = side === "prev";
+  return cn(
+    "group/arrow absolute top-1/2 z-2 grid size-8 cursor-pointer place-items-center rounded-[50%] bg-white text-black",
+    "[box-shadow:0_1px_4px_rgb(0_0_0/0.2)] [transform:translateY(-50%)]",
+    prev ? "left-2" : "right-2",
+    // Testimonials: 40px grey arrows outside the cards (Reputon widget).
+    variant === "outside" && [
+      "size-8 bg-[#f5f5f5] text-[#484848] [box-shadow:none] md:size-10",
+      prev ? "-left-9 md:-left-16" : "-right-9 md:-right-16",
+    ],
+    // Theme carousels (slideshow, Best Sellers): 34px white circles.
+    variant === "theme" && [
+      "size-[34px] border-[0.8px] border-[#eaeaea] bg-white opacity-85 [box-shadow:none]",
+      prev ? "left-8" : "right-8",
+    ],
+  );
+}
+
+/** Arrow chevrons shrink slightly on hover, like the live theme's icons. */
+export const carouselArrowIcon =
+  "size-3 transition-[transform] duration-200 ease-out-expo group-hover/arrow:[transform:scale(0.9)]";
+
+/**
+ * Column width: a fixed `--item-w`, or `--per-view` columns sharing the row.
+ * The component passes phone and desktop values (`--*-m` / `--*-d`); these
+ * classes pick the right set per breakpoint. An unset `--iw-*` leaves
+ * `--item-w` invalid, so the `--per-view` fallback applies.
+ */
+const trackClass = cn(
+  "[--gap:var(--gap-m)] [--item-w:var(--iw-m)] [--per-view:var(--pv-m)] [--track-pad:var(--pad-m)]",
+  "md:[--gap:var(--gap-d)] md:[--item-w:var(--iw-d)] md:[--per-view:var(--pv-d)] md:[--track-pad:var(--pad-d)]",
+  "grid auto-cols-[var(--item-w,calc((100%_-_(var(--per-view)_-_1)_*_var(--gap))_/_var(--per-view)))] grid-flow-col gap-(--gap)",
+  "snap-x snap-mandatory scroll-px-(--track-pad,0) overflow-x-auto scroll-smooth px-(--track-pad,0) [&>*]:snap-start",
+  "cursor-grab active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+);
 
 /**
  * Horizontal carousel built on CSS scroll-snap (swipe/drag works natively).
@@ -33,7 +77,7 @@ export function Carousel({
   trackPadding?: number;
   autoplaySeconds?: number;
   label: string;
-  variant?: "default" | "outside" | "theme";
+  variant?: CarouselVariant;
   /** Arrows move one item at a time instead of a full page. */
   stepByItem?: boolean;
   /** Called whenever the row moves (arrows, autoplay or swipe). */
@@ -41,7 +85,6 @@ export function Carousel({
 }) {
   const track = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
-  const id = useId();
 
   const scrollByPage = (dir: 1 | -1) => {
     const el = track.current;
@@ -67,20 +110,23 @@ export function Carousel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoplaySeconds]);
 
+  // Desktop (-d) and phone (-m) layout values, picked per breakpoint by trackClass.
+  // Phones: 16px gaps and inset (none when the desktop has none), and either a
+  // fixed item width or `perViewMobile` columns.
   const style = {
-    "--per-view": perView,
-    "--gap": `${gap}px`,
-    "--track-pad": `${trackPadding}px`,
-    ...(itemWidth ? { "--item-w": `${itemWidth}px` } : {}),
+    "--pv-d": perView,
+    "--pv-m": itemWidthMobile ? perView : perViewMobile,
+    "--gap-d": `${gap}px`,
+    "--gap-m": `${gap ? 16 : 0}px`,
+    "--pad-d": `${trackPadding}px`,
+    "--pad-m": `${trackPadding ? 16 : 0}px`,
+    ...(itemWidth ? { "--iw-d": `${itemWidth}px` } : {}),
+    ...(itemWidthMobile ? { "--iw-m": itemWidthMobile } : {}),
   } as CSSProperties;
-
-  const mobile = itemWidthMobile
-    ? `--item-w: ${itemWidthMobile} !important;`
-    : `--per-view: ${perViewMobile} !important; --item-w: initial !important;`;
 
   return (
     <div
-      className={`carousel${variant === "default" ? "" : ` carousel--${variant}`}`}
+      className="relative"
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
@@ -89,15 +135,14 @@ export function Carousel({
       onFocus={() => (paused.current = true)}
       onBlur={() => (paused.current = false)}
     >
-      <style>{`@media (max-width: 767px) { [data-carousel-id="${id}"] { ${mobile} --gap: ${gap ? 16 : 0}px !important; ${trackPadding ? "--track-pad: 16px !important;" : ""} } }`}</style>
-      <button type="button" className="carousel__arrow carousel__arrow--prev" aria-label="Previous" onClick={() => scrollByPage(-1)}>
-        <ChevronLeft />
+      <button type="button" className={carouselArrow(variant, "prev")} aria-label="Previous" onClick={() => scrollByPage(-1)}>
+        <ChevronLeft className={carouselArrowIcon} />
       </button>
-      <div ref={track} className="carousel__track" data-carousel-id={id} style={style} onScroll={onNavigate}>
+      <div ref={track} className={trackClass} style={style} onScroll={onNavigate}>
         {children}
       </div>
-      <button type="button" className="carousel__arrow carousel__arrow--next" aria-label="Next" onClick={() => scrollByPage(1)}>
-        <ChevronRight />
+      <button type="button" className={carouselArrow(variant, "next")} aria-label="Next" onClick={() => scrollByPage(1)}>
+        <ChevronRight className={carouselArrowIcon} />
       </button>
     </div>
   );

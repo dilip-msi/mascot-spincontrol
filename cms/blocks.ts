@@ -8,8 +8,27 @@ export const sections = fields.blocks(
       label: "Hero banner (image with title)",
       schema: fields.object({
         image: imageField("Image", "banners"),
+        mobileImage: imageField("Phone image (optional)", "banners"),
         heading: fields.text({ label: "Title on the image" }),
         height: fields.integer({ label: "Height on desktop (px)", defaultValue: 513 }),
+        aspectRatio: fields.number({
+          label: "Shape on desktop (width ÷ height, optional)",
+          description: "e.g. 2.78 for a wide banner. When set, it replaces the height above.",
+        }),
+        mobileAspectRatio: fields.number({ label: "Shape on phones (width ÷ height, optional)" }),
+        darken: fields.checkbox({ label: "Darken the image (helps the title stand out)", defaultValue: false }),
+      }),
+    },
+    pageHeader: {
+      label: "Breadcrumb & page title",
+      schema: fields.object({
+        showTitle: fields.checkbox({
+          label: "Show the page title",
+          description: "Turn off when a banner above already shows the title.",
+          defaultValue: true,
+        }),
+        showBreadcrumb: fields.checkbox({ label: "Show the breadcrumb", defaultValue: true }),
+        spaceBelow: fields.checkbox({ label: "Space below the title", defaultValue: true }),
       }),
     },
     slideshow: {
@@ -30,8 +49,19 @@ export const sections = fields.blocks(
     featuredText: {
       label: "Section title",
       schema: fields.object({
+        overline: fields.text({ label: "Small capitals line above the title (optional)" }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: true }),
         heading: fields.text({ label: "Title" }),
         text: fields.text({ label: "Text under the title (optional)", multiline: true }),
+        style: fields.select({
+          label: "Style",
+          options: [
+            { label: "Plain", value: "plain" },
+            { label: "Large brown title on a grey band", value: "band" },
+          ],
+          defaultValue: "plain",
+        }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: false }),
         background,
       }),
     },
@@ -48,6 +78,25 @@ export const sections = fields.blocks(
           ],
           defaultValue: "left",
         }),
+        width: fields.select({
+          label: "Text width",
+          options: [
+            { label: "Full (1200px)", value: "full" },
+            { label: "Narrow (650px)", value: "narrow" },
+          ],
+          defaultValue: "full",
+        }),
+        paragraphSpacing: fields.select({
+          label: "Space between paragraphs",
+          options: [
+            { label: "Normal (one line)", value: "normal" },
+            { label: "Wide (a blank line)", value: "wide" },
+          ],
+          defaultValue: "normal",
+        }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: true }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: true }),
+        highlight: fields.checkbox({ label: "Show the text in a brown box (white text)", defaultValue: false }),
         background,
       }),
     },
@@ -63,6 +112,25 @@ export const sections = fields.blocks(
           ],
           defaultValue: "right",
         }),
+        layout: fields.select({
+          label: "Layout",
+          options: [
+            { label: "Wide image (2:1), text beside it", value: "wide" },
+            { label: "Half and half (image 5:4), text centred", value: "half" },
+            { label: "Centred 1000px column (image and text side by side)", value: "medium" },
+          ],
+          defaultValue: "wide",
+        }),
+        imageAspectRatio: fields.number({
+          label: "Centred column: image shape on desktop (width ÷ height)",
+          defaultValue: 1.7857,
+        }),
+        mobileAspectRatio: fields.number({
+          label: "Half / centred: image shape on phones (width ÷ height)",
+          defaultValue: 1,
+        }),
+        spaceAbove: fields.checkbox({ label: "Centred column: space above", defaultValue: false }),
+        spaceBelow: fields.checkbox({ label: "Centred column: space below", defaultValue: false }),
         heading: fields.text({ label: "Heading" }),
         body: richText("Text", "sections"),
         ...buttonFields,
@@ -74,6 +142,14 @@ export const sections = fields.blocks(
       schema: fields.object({
         label: fields.text({ label: "Label", validation: { isRequired: true } }),
         href: fields.text({ label: "Link", validation: { isRequired: true } }),
+        style: fields.select({
+          label: "Look",
+          options: [
+            { label: "Brown button (centred)", value: "button" },
+            { label: "Underlined text link (left)", value: "link" },
+          ],
+          defaultValue: "button",
+        }),
         size: fields.select({
           label: "Size",
           options: [
@@ -82,6 +158,8 @@ export const sections = fields.blocks(
           ],
           defaultValue: "normal",
         }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: true }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: false }),
       }),
     },
     featuredCollection: {
@@ -163,6 +241,7 @@ export const sections = fields.blocks(
           options: [
             { label: "Cards with a brown title bar", value: "cards" },
             { label: "Plain videos", value: "plain" },
+            { label: "Small squares (300px)", value: "squares" },
           ],
           defaultValue: "cards",
         }),
@@ -203,11 +282,26 @@ export const sections = fields.blocks(
       label: "Team members",
       schema: fields.object({
         heading: fields.text({ label: "Heading" }),
+        firstPhotoSide: fields.select({
+          label: "First photo on the",
+          description: "Photos then alternate sides.",
+          options: [
+            { label: "Right", value: "right" },
+            { label: "Left", value: "left" },
+          ],
+          defaultValue: "right",
+        }),
         members: fields.array(
           fields.object({
             photo: imageField("Photo", "team"),
+            photoAspect: fields.number({
+              label: "Photo shape (width ÷ height)",
+              description: "1 = square, 0.83 = portrait. The photo is cropped to this shape.",
+              defaultValue: 1,
+            }),
+            photoAspectMobile: fields.number({ label: "Photo shape on phones (optional)" }),
             name: fields.text({ label: "Name" }),
-            role: fields.text({ label: "Role" }),
+            role: fields.text({ label: "Role (one line each)", multiline: true }),
             bio: fields.text({ label: "Bio", multiline: true }),
             linkedin: fields.url({ label: "LinkedIn URL" }),
           }),
@@ -219,6 +313,16 @@ export const sections = fields.blocks(
       label: "Accordion (claims / FAQ)",
       schema: fields.object({
         heading: fields.text({ label: "Heading" }),
+        width: fields.select({
+          label: "Width",
+          options: [
+            { label: "Full (1200px)", value: "full" },
+            { label: "Medium (800px)", value: "medium" },
+          ],
+          defaultValue: "full",
+        }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: false }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: true }),
         items: fields.array(
           fields.object({
             title: fields.text({ label: "Row title", validation: { isRequired: true } }),
@@ -239,6 +343,68 @@ export const sections = fields.blocks(
           description: "Google Maps → Share → Embed a map → copy the src=\"…\" address.",
         }),
         height: fields.integer({ label: "Height (px)", defaultValue: 450 }),
+      }),
+    },
+    jobList: {
+      label: "Job openings (from Careers → Jobs)",
+      schema: fields.object({
+        emptyText: fields.text({
+          label: "Text when there are no openings",
+          defaultValue: "There are no open positions right now.",
+        }),
+        note: richText("Text below the list (e.g. where to send a resume)", "sections"),
+      }),
+    },
+    campaign: {
+      label: "Campaign (logo, badge title, text, button)",
+      schema: fields.object({
+        logo: imageField("Logo above the title (optional)", "sections"),
+        badge: fields.text({ label: "Title in a brown badge (e.g. #MakeBeautySafeInIndia)" }),
+        body: richText("Text (centred)", "sections"),
+        buttonLabel: fields.text({ label: "Button label" }),
+        buttonLink: fields.text({ label: "Button link" }),
+      }),
+    },
+    imageGrid: {
+      label: "Image grid (pictures with titles)",
+      schema: fields.object({
+        heading: fields.text({ label: "Heading" }),
+        columns: fields.integer({ label: "Pictures per row on desktop", defaultValue: 3 }),
+        mobileColumns: fields.integer({ label: "Pictures per row on phones", defaultValue: 2 }),
+        shape: fields.select({
+          label: "Picture shape",
+          options: [
+            { label: "Square", value: "square" },
+            { label: "Landscape (3:2)", value: "landscape" },
+          ],
+          defaultValue: "square",
+        }),
+        imageWidth: fields.integer({ label: "Picture width in px (0 = full column)", defaultValue: 0 }),
+        spaceAbove: fields.checkbox({ label: "Space above", defaultValue: false }),
+        spaceBelow: fields.checkbox({ label: "Space below", defaultValue: false }),
+        items: fields.array(
+          fields.object({
+            image: imageField("Picture", "sections"),
+            title: fields.text({ label: "Title" }),
+            subtitle: fields.text({ label: "Subtitle (bold italic, optional)" }),
+            text: fields.text({ label: "Text (optional)", multiline: true }),
+          }),
+          { label: "Pictures", itemLabel: (p) => p.fields.title.value || "Picture" },
+        ),
+      }),
+    },
+    youtubeShorts: {
+      label: "YouTube Shorts (2 per row)",
+      schema: fields.object({
+        channelName: fields.text({ label: "Channel name" }),
+        channelUrl: fields.url({ label: "Channel URL" }),
+        shorts: fields.array(
+          fields.object({
+            title: fields.text({ label: "Title" }),
+            youtubeUrl: fields.url({ label: "YouTube Shorts URL" }),
+          }),
+          { label: "Shorts", itemLabel: (p) => p.fields.title.value || "Short" },
+        ),
       }),
     },
     form: {

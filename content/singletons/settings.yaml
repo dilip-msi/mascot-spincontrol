@@ -2,9 +2,11 @@ siteName: "Mascot Spincontrol India Pvt Ltd"
 defaultSeo:
   title: ""
   description: ""
-shareImage: null
-brochureUrl: "https://cdn.shopify.com/s/files/1/0732/5073/4400/files/Mascot_Spincontrol_Brochure_final_updated_compressed.pdf?v=1781253795"
+shareImage: "/images/brand/shareImage.png"
+brochureFile: "/files/brochureFile.pdf"
 analytics:
-  gtmId: ""
-  clarityId: ""
-  linkedinPartnerId: ""
+  gtmId: "GTM-MBBQ75W"
+  googleTagIds: "G-MMYJ0F42YY, AW-11302602143"
+  metaPixelId: "1308750743640669"
+  clarityId: "itduegfbft, itgtl0wujs"
+  linkedinPartnerId: "5039577"

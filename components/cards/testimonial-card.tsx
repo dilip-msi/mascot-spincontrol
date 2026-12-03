@@ -35,22 +35,27 @@ export function TestimonialCard({
   }, []);
 
   return (
-    <figure className="testimonial-card">
-      <figcaption className="testimonial-card__person">
+    <figure className="h-full rounded-[20px] bg-[#f5f5f5] p-4 text-[14px] leading-[18.9px] text-[#343434]">
+      <figcaption className="mb-6 flex items-center gap-3">
         {item.photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- 48px avatar
-          <img src={item.photo} alt="" width={48} height={48} loading="lazy" />
+          <img src={item.photo} alt="" width={48} height={48} loading="lazy" className="size-12 rounded-full object-cover" />
         ) : null}
         <div>
-          <div className="testimonial-card__name">{item.name}</div>
-          {item.company ? <div className="testimonial-card__company">{item.company}</div> : null}
+          <div className="text-[12px] leading-[16.2px] font-bold text-[#1c1c1c]">{item.name}</div>
+          {item.company ? <div className="text-[12px] leading-[16.2px] text-[#484848]">{item.company}</div> : null}
         </div>
       </figcaption>
-      <blockquote ref={quoteRef} className="testimonial-card__quote" data-clamped={!expanded}>
+      <blockquote ref={quoteRef} className="data-[clamped=true]:line-clamp-4" data-clamped={!expanded}>
         {item.quote}
       </blockquote>
       {overflows || expanded ? (
-        <button type="button" className="testimonial-card__more" aria-expanded={expanded} onClick={onToggle}>
+        <button
+          type="button"
+          className="mt-2 block cursor-pointer border-0 bg-none p-0 text-[14px] leading-[16.1px] font-medium text-[#7e808b] underline"
+          aria-expanded={expanded}
+          onClick={onToggle}
+        >
           {expanded ? "Show less" : "Show more"}
         </button>
       ) : null}

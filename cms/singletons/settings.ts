@@ -9,14 +9,21 @@ export const settings = singleton({
     siteName: fields.text({ label: "Site name", defaultValue: "Mascot Spincontrol India Pvt Ltd" }),
     defaultSeo: seo,
     shareImage: imageField("Default social share image", "brand"),
-    brochureUrl: fields.text({
-      label: "Brochure PDF link",
-      description: "Where visitors are sent after submitting the brochure form.",
+    brochureFile: fields.file({
+      label: "Brochure PDF",
+      description: "Visitors are sent to this file after submitting the brochure form. Upload a new PDF to replace it.",
+      directory: "public/files",
+      publicPath: "/files/",
     }),
     analytics: fields.object(
       {
         gtmId: fields.text({ label: "Google Tag Manager ID (GTM-…)" }),
-        clarityId: fields.text({ label: "Microsoft Clarity project ID" }),
+        googleTagIds: fields.text({
+          label: "Google Analytics / Ads IDs (G-…, AW-…)",
+          description: "Separate several IDs with commas.",
+        }),
+        metaPixelId: fields.text({ label: "Meta (Facebook/Instagram) pixel ID" }),
+        clarityId: fields.text({ label: "Microsoft Clarity project ID(s)", description: "Separate several IDs with commas." }),
         linkedinPartnerId: fields.text({ label: "LinkedIn Insight partner ID" }),
       },
       { label: "Analytics" },

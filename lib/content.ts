@@ -1,6 +1,7 @@
 import { createReader } from "@keystatic/core/reader";
 import Markdoc, { type Node } from "@markdoc/markdoc";
 import keystaticConfig from "@/keystatic.config";
+import { getImageSize } from "@/lib/image-size";
 
 /**
  * Read-only access to the CMS content in /content.
@@ -172,6 +173,7 @@ export async function getBlog(slug: string) {
         publishedAt: a.entry.publishedAt,
         author: a.entry.author,
         image: a.entry.image,
+        imageSize: getImageSize(a.entry.image),
         excerpt: a.entry.excerpt,
       }));
     return { slug, ...blog, articles };
@@ -209,9 +211,45 @@ export async function getLatestArticles(blog: string | null, limit: number) {
         publishedAt: a.entry.publishedAt,
         author: a.entry.author,
         image: a.entry.image,
+        imageSize: getImageSize(a.entry.image),
         excerpt: a.entry.excerpt,
       }));
   }, []);
+}
+
+// ---------------------------------------------------------------------------
+// Jobs (careers)
+// ---------------------------------------------------------------------------
+
+/** Open jobs, A–Z by title (the order the CareerHire widget used). */
+export async function getOpenJobs() {
+  return safe(async () => {
+    const all = await reader.collections.jobs.all();
+    return all
+      .filter((j) => j.entry.open)
+      .map((j) => ({
+        slug: j.slug,
+        title: j.entry.title,
+        location: j.entry.location,
+        category: j.entry.category,
+        employmentType: j.entry.employmentType,
+        salary: j.entry.salary,
+      }))
+      .sort((a, b) => a.title.localeCompare(b.title));
+  }, []);
+}
+
+export type JobSummary = Awaited<ReturnType<typeof getOpenJobs>>[number];
+
+export async function getJobSlugs() {
+  return safe(async () => (await reader.collections.jobs.all()).filter((j) => j.entry.open).map((j) => j.slug), []);
+}
+
+export async function getJob(slug: string) {
+  return safe(async () => {
+    const job = await reader.collections.jobs.read(slug, deep);
+    return job && job.open ? toPlain(job) : null;
+  }, null);
 }
 
 // ---------------------------------------------------------------------------
@@ -254,6 +292,9 @@ export async function getSearchIndex(): Promise<SearchEntry[]> {
       ...pages
         .filter((p) => p.entry.published)
         .map((p) => ({ type: "page" as const, title: p.entry.title, href: `/pages/${p.slug}`, image: null, text: "" })),
+      ...(await reader.collections.jobs.all())
+        .filter((j) => j.entry.open)
+        .map((j) => ({ type: "page" as const, title: j.entry.title, href: `/careers/${j.slug}`, image: null, text: j.entry.location })),
       ...articles.map((a) => ({
         type: "article" as const,
         title: a.entry.title,

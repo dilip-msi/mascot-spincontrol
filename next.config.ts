@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
     // Styled 404 for unmatched URLs: needed because the site and the CMS admin
     // have separate root layouts (app/global-not-found.tsx).
     globalNotFound: true,
+    // Job applications carry a resume file (up to 5 MB, checked in the action).
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
   },
   images: {
     // Cloudflare's image-resizing binding is billed beyond its free allowance;
@@ -38,6 +42,23 @@ const nextConfig: NextConfig = {
       { source: "/collections", destination: "/pages/product-testing", permanent: true },
       { source: "/collections/all", destination: "/pages/product-testing", permanent: true },
       { source: "/blogs", destination: "/blogs/latest-posts", permanent: true },
+      // CareerHire app pages (/a/careers…) now live at /pages/careers and /careers/<job>.
+      { source: "/a/careers/jobs/104569", destination: "/careers/consultant-dermatologist", permanent: true },
+      { source: "/a/careers/jobs/104569/:path*", destination: "/careers/consultant-dermatologist", permanent: true },
+      { source: "/a/careers", destination: "/pages/careers", permanent: true },
+      { source: "/a/careers/:path*", destination: "/pages/careers", permanent: true },
+      // Copied from Shopify admin → Content → Menus → URL redirects. The two product targets
+      // there are drafts (404 on live), so they point at the active versions instead.
+      { source: "/pages/what-do-we-do", destination: "/pages/what-we-do", permanent: true },
+      { source: "/pages/brochure-form", destination: "/pages/brochure", permanent: true },
+      { source: "/pages/our-campaign", destination: "/pages/pledge-with-us", permanent: true },
+      { source: "/pages/volunteer-opportunities", destination: "/pages/volunteer-opportunity", permanent: true },
+      { source: "/blogs/news", destination: "/blogs/latest-posts", permanent: true },
+      { source: "/blogs/news/:path*", destination: "/blogs/latest-posts", permanent: true },
+      { source: "/pages/turnkey-advise-text", destination: "/pages/turnkey-advise", permanent: true },
+      { source: "/collections/best-sellers", destination: "/collections/product-testing", permanent: true },
+      { source: "/products/open-patch-test-8-days", destination: "/products/opthalmologically-tested-can-vary-depending-on-product", permanent: true },
+      { source: "/products/closed-patch-test-8-days", destination: "/products/hripthuman-repeat-insult-patch-test-41-days", permanent: true },
     ];
   },
 };
