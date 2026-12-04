@@ -16,10 +16,15 @@ export function carouselArrow(variant: CarouselVariant, side: "prev" | "next") {
     "group/arrow absolute top-1/2 z-2 grid size-8 cursor-pointer place-items-center rounded-[50%] bg-white text-black",
     "[box-shadow:0_1px_4px_rgb(0_0_0/0.2)] [transform:translateY(-50%)]",
     prev ? "left-2" : "right-2",
-    // Testimonials: 40px grey arrows outside the cards (Reputon widget).
+    // Testimonials: 40px grey arrows (Reputon widget). Like the widget, this follows
+    // the widget's own width (container "tw", see testimonials.tsx): a centred pair
+    // 16px under the cards, or beside them once the widget is 800px wide.
     variant === "outside" && [
-      "size-8 bg-[#f5f5f5] text-[#484848] [box-shadow:none] md:size-10",
-      prev ? "-left-9 md:-left-16" : "-right-9 md:-right-16",
+      "top-[calc(100%+16px)] size-10 bg-[#f5f5f5] text-[#484848] [box-shadow:none] [transform:none]",
+      "@min-[800px]/tw:top-1/2 @min-[800px]/tw:[transform:translateY(-50%)]",
+      prev
+        ? "left-[calc(50%-48px)] @min-[800px]/tw:-left-16"
+        : "right-auto left-[calc(50%+8px)] @min-[800px]/tw:right-[-64px] @min-[800px]/tw:left-auto",
     ],
     // Theme carousels (slideshow, Best Sellers): 34px white circles.
     variant === "theme" && [
@@ -59,9 +64,12 @@ export function Carousel({
   perView,
   perViewMobile,
   gap = 32,
+  gapMobile,
   itemWidth,
   itemWidthMobile,
+  trackClassName,
   trackPadding = 0,
+  trackPaddingMobile,
   autoplaySeconds = 0,
   label,
   variant = "default",
@@ -72,9 +80,15 @@ export function Carousel({
   perView: number;
   perViewMobile: number;
   gap?: number;
-  itemWidth?: number;
+  /** Phone gap; defaults to 16px when there is a desktop gap. */
+  gapMobile?: number;
+  itemWidth?: number | string;
   itemWidthMobile?: string;
+  /** Extra classes for the scrolling row. */
+  trackClassName?: string;
   trackPadding?: number;
+  /** Phone inset; defaults to 16px when there is a desktop inset. */
+  trackPaddingMobile?: number;
   autoplaySeconds?: number;
   label: string;
   variant?: CarouselVariant;
@@ -117,10 +131,10 @@ export function Carousel({
     "--pv-d": perView,
     "--pv-m": itemWidthMobile ? perView : perViewMobile,
     "--gap-d": `${gap}px`,
-    "--gap-m": `${gap ? 16 : 0}px`,
+    "--gap-m": `${gapMobile ?? (gap ? 16 : 0)}px`,
     "--pad-d": `${trackPadding}px`,
-    "--pad-m": `${trackPadding ? 16 : 0}px`,
-    ...(itemWidth ? { "--iw-d": `${itemWidth}px` } : {}),
+    "--pad-m": `${trackPaddingMobile ?? (trackPadding ? 16 : 0)}px`,
+    ...(itemWidth ? { "--iw-d": typeof itemWidth === "number" ? `${itemWidth}px` : itemWidth } : {}),
     ...(itemWidthMobile ? { "--iw-m": itemWidthMobile } : {}),
   } as CSSProperties;
 
@@ -138,7 +152,7 @@ export function Carousel({
       <button type="button" className={carouselArrow(variant, "prev")} aria-label="Previous" onClick={() => scrollByPage(-1)}>
         <ChevronLeft className={carouselArrowIcon} />
       </button>
-      <div ref={track} className={trackClass} style={style} onScroll={onNavigate}>
+      <div ref={track} className={cn(trackClass, trackClassName)} style={style} onScroll={onNavigate}>
         {children}
       </div>
       <button type="button" className={carouselArrow(variant, "next")} aria-label="Next" onClick={() => scrollByPage(1)}>

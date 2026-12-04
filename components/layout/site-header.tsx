@@ -27,13 +27,16 @@ export async function SiteHeader() {
       ) : null}
 
       <header className="bg-light px-(--section-x) pt-[10px]">
-        {/* Below 1024px: burger | centred logo | search, in 40px side columns. */}
-        <div className="grid min-h-[100px] grid-cols-[40px_1fr_40px] items-center gap-6 lg:min-h-[86px] lg:grid-cols-[auto_1fr_auto]">
-          <MobileMenu menu={menu} />
+        {/* Live theme, three layouts. Phones: burger | centred logo | search, in 40px side
+            columns. Tablets (768-1199px): logo on the left, burger and search on the right
+            (the burger sits 14px lower). From 1200px: logo | full menu | search, with no gaps
+            so the menu still fits on one line at 1200px. */}
+        <div className="grid min-h-[100px] grid-cols-[40px_1fr_40px] items-center gap-6 md:min-h-[86px] md:grid-cols-[auto_1fr_auto_auto] nav:grid-cols-[auto_1fr_auto] nav:gap-x-0">
+          <MobileMenu menu={menu} className="md:col-start-3 md:row-start-1 md:mt-7" />
 
           <Link
             href="/"
-            className="-mt-1 justify-self-center p-2 lg:justify-self-auto"
+            className="-mt-1 justify-self-center p-2 md:col-start-1 md:row-start-1 md:justify-self-auto"
             style={{ "--logo-width": `${header?.logoWidth ?? 163}px` } as CSSProperties}
           >
             {header?.logo ? (
@@ -43,14 +46,14 @@ export async function SiteHeader() {
                 alt={header.logoAlt}
                 width={header.logoWidth ?? 163}
                 height={70}
-                className="w-[128px] lg:w-(--logo-width)"
+                className="w-[128px] md:w-(--logo-width)"
               />
             ) : (
               "Mascot Spincontrol"
             )}
           </Link>
 
-          <nav className="hidden lg:block" aria-label="Main">
+          <nav className="hidden nav:col-start-2 nav:row-start-1 nav:block" aria-label="Main">
             <ul className="flex flex-wrap justify-center font-nav text-[13px] leading-[20px] font-medium uppercase">
               {menu.map((item, i) => {
                 const hasChildren = item.children.length > 0;
@@ -90,7 +93,7 @@ export async function SiteHeader() {
 
           {/* Same width as the live search + account icon group, so the menu centres identically
               (desktop only: it would overflow the 40px mobile column). */}
-          <div className="flex min-w-0 items-center justify-end gap-4 lg:min-w-[84px]">
+          <div className="flex min-w-0 items-center justify-end gap-4 md:col-start-4 md:row-start-1 nav:col-start-3 nav:min-w-[84px]">
             <Link href="/search" aria-label="Search">
               <SearchIcon className="size-[22px]" />
             </Link>

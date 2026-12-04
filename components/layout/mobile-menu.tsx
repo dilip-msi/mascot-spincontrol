@@ -16,7 +16,7 @@ export type MenuItem = {
 const row = "flex w-full cursor-pointer items-center justify-between p-4 text-left uppercase";
 
 /** Hamburger button + left off-canvas drawer with accordion sub-menus (≤1023px). */
-export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
+export function MobileMenu({ menu, className }: { menu: readonly MenuItem[]; className?: string }) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
   const pathname = usePathname();
@@ -43,7 +43,7 @@ export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
     <>
       <button
         type="button"
-        className="block cursor-pointer p-1 lg:hidden"
+        className={cn("block cursor-pointer p-1 nav:hidden", className)}
         aria-label="Open menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}

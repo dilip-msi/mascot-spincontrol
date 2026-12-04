@@ -15,7 +15,7 @@ export function VideoSection({ value: v }: SectionProps) {
   const heading = str(v.heading);
   // Live homepage: full-width 700px embed straight after testimonials, button 39px below.
   return (
-    <section className="pb-[calc(var(--section-y)-4px)]">
+    <section className="px-4 pb-[calc(var(--section-y)-4px)] md:px-0">
       {heading ? <h2 className={sectionHeading}>{heading}</h2> : null}
       {str(v.youtubeUrl) ? <YouTubeEmbed url={str(v.youtubeUrl)!} title={heading ?? "Video"} feature /> : null}
       {str(v.buttonLabel) && str(v.buttonLink) ? (
