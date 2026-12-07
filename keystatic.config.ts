@@ -48,6 +48,9 @@ export default config({
       "Site design": ["homepage", "header", "footer", "announcement", "settings"],
     },
   },
+   cloud: {
+    project: 'mascot/mascot-spincontrol',
+  },
   collections: { services, collections, pages, blogs, articles, jobs },
   singletons: { homepage, header, footer, announcement, settings },
 });

@@ -14,15 +14,17 @@ export async function FeaturedBlogSection({ value: v }: SectionProps) {
     <section className={sectionClass(v)}>
       <div className={container}>
         {heading ? (
-          <h2 className={sectionHeading}>{blog ? <Link href={`/blogs/${blog}`}>{heading}</Link> : heading}</h2>
+          <h2 className={cn(sectionHeading, "mb-[26px]")}>
+            {blog ? <Link href={`/blogs/${blog}`}>{heading}</Link> : heading}
+          </h2>
         ) : null}
-        <div className={articleGrid}>
+        <div className={cn(articleGrid, "gap-[17px] md:gap-8")}>
           {articles.map((a) => (
             <ArticleCard key={a.slug} article={a} />
           ))}
         </div>
         {blog ? (
-          <div className={cn(buttonRow, "mt-[33px]")}>
+          <div className={cn(buttonRow, "mt-[33px] md:mt-[25px]")}>
             <Link href={`/blogs/${blog}`} className={button}>
               View more
             </Link>

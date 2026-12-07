@@ -422,6 +422,11 @@ export const sections = fields.blocks(
           ],
           defaultValue: "contact",
         }),
+        popup: fields.checkbox({
+          label: "Show in a popup when the page opens",
+          description: "Like the Clients page: the form opens over the page; visitors can close it.",
+          defaultValue: false,
+        }),
       }),
     },
   },

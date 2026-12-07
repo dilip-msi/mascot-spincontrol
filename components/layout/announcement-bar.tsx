@@ -7,8 +7,9 @@ export function AnnouncementBar({ text, href, homeOnly }: { text: string; href: 
   const pathname = usePathname();
   if (homeOnly && pathname !== "/") return null;
   return (
-    <div className="bg-brand px-4 py-[10px] text-center text-[16px] leading-[20px] text-white">
-      <div className="mx-auto">{href ? <Link href={href}>{text}</Link> : text}</div>
+    // Live: 13px text, 1px letter spacing, at most 950px wide, 8px above and below.
+    <div className="bg-brand px-4 text-center text-[13px] leading-[22.5px] tracking-[1px] text-white md:leading-[24px]">
+      <div className="mx-auto max-w-[950px] py-2">{href ? <Link href={href}>{text}</Link> : text}</div>
     </div>
   );
 }

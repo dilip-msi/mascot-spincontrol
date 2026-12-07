@@ -25,7 +25,7 @@ export function ButtonSection({ value: v }: SectionProps) {
         section,
         buttonRow,
         // Without space above, the live button also absorbs the 4px text trim of the section above.
-        spaceAbove ? "pt-[68px]" : "-mt-[7px] pt-0",
+        spaceAbove ? "pt-7 md:pt-[68px]" : "-mt-[7px] pt-0",
         v.spaceBelow !== true && flushBottom,
         "-mb-1",
       )}

@@ -1,3 +1,4 @@
+import { FormPopup } from "@/components/forms/form-popup";
 import { SiteForm } from "@/components/forms/site-form";
 import { section, sectionHeading } from "@/components/ui/styles";
 import { getSettings } from "@/lib/content";
@@ -12,11 +13,20 @@ export async function FormSection({ value: v }: SectionProps) {
   const settings = await getSettings();
   // The unboxed contact form carries its own bottom spacing (live: map starts 52px below).
   const plain = forms[formId]?.plain === true;
+  const form = <SiteForm formId={formId} brochureUrl={settings?.brochureFile || undefined} />;
+  if (v.popup === true) {
+    return (
+      <FormPopup label={heading ?? forms[formId]?.title ?? "Form"}>
+        {heading ? <h2 className={sectionHeading}>{heading}</h2> : null}
+        {form}
+      </FormPopup>
+    );
+  }
   return (
     <section className={cn(section, "pt-0", plain && "pb-0")}>
       <div>
         {heading ? <h2 className={sectionHeading}>{heading}</h2> : null}
-        <SiteForm formId={formId} brochureUrl={settings?.brochureFile || undefined} />
+        {form}
       </div>
     </section>
   );

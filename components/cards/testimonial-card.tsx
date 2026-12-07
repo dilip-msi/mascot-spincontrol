@@ -52,7 +52,7 @@ export function TestimonialCard({
       {overflows || expanded ? (
         <button
           type="button"
-          className="mt-2 block cursor-pointer border-0 bg-none p-0 text-[14px] leading-[16.1px] font-medium text-[#7e808b] underline"
+          className="mt-1 block cursor-pointer border-0 bg-none p-0 text-[14px] leading-[24px] font-medium text-[#7e808b] underline"
           aria-expanded={expanded}
           onClick={onToggle}
         >

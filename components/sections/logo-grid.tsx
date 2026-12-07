@@ -7,8 +7,9 @@ import { num, rows, str, type SectionProps } from "./utils";
 export function LogoGridSection({ value: v }: SectionProps) {
   const heading = str(v.heading);
   const grid = v.layout === "grid";
-  // Carousel logos: 6 across the full page width, no gaps (237×57 each at 1425px).
-  const imageClass = cn("w-full object-contain", !grid && "aspect-[237/57]");
+  // Carousel logos: 6 across the full page width, no gaps (237×57 each at 1425px);
+  // phones: 2 across, inset 16px and 32px apart (163×52 at 390px).
+  const imageClass = cn("w-full object-contain", !grid && "aspect-[163/52] md:aspect-[237/57]");
   const logos = rows(v.logos).filter((l) => str(l.image));
   const items = logos.map((logo, i) => {
     const img = (
@@ -40,7 +41,17 @@ export function LogoGridSection({ value: v }: SectionProps) {
   return (
     <section className="py-(--section-y)">
       {heading ? <h2 className={sectionHeading}>{heading}</h2> : null}
-      <Carousel label={heading ?? "Our clients"} perView={6} perViewMobile={2} gap={0} autoplaySeconds={num(v.autoplaySeconds, 8)} variant="theme">
+      <Carousel
+        label={heading ?? "Our clients"}
+        perView={6}
+        perViewMobile={2}
+        gap={0}
+        gapMobile={32}
+        trackPadding={0}
+        trackPaddingMobile={16}
+        autoplaySeconds={num(v.autoplaySeconds, 8)}
+        variant="theme"
+      >
         {items}
       </Carousel>
     </section>

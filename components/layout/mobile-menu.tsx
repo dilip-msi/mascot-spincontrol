@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+import { openSearch } from "@/lib/search";
 import { ChevronDown, CloseIcon, MenuIcon } from "@/components/ui/icons";
 
 export type MenuItem = {
@@ -16,7 +17,7 @@ export type MenuItem = {
 const row = "flex w-full cursor-pointer items-center justify-between p-4 text-left uppercase";
 
 /** Hamburger button + left off-canvas drawer with accordion sub-menus (≤1023px). */
-export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
+export function MobileMenu({ menu, className }: { menu: readonly MenuItem[]; className?: string }) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
   const pathname = usePathname();
@@ -43,7 +44,7 @@ export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
     <>
       <button
         type="button"
-        className="block cursor-pointer p-1 lg:hidden"
+        className={cn("block cursor-pointer p-1 nav:hidden", className)}
         aria-label="Open menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -70,9 +71,17 @@ export function MobileMenu({ menu }: { menu: readonly MenuItem[] }) {
           aria-label="Mobile"
         >
           <div className="flex items-center justify-between border-b border-hairline p-4">
-            <Link href="/search" tabIndex={open ? 0 : -1}>
+            <a
+              href="/search"
+              tabIndex={open ? 0 : -1}
+              onClick={(e) => {
+                e.preventDefault();
+                setOpen(false);
+                openSearch();
+              }}
+            >
               Search
-            </Link>
+            </a>
             <button
               type="button"
               className="cursor-pointer p-1"

@@ -1,25 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SearchResults } from "@/components/search/search-results";
-import { container, pageTitle, section } from "@/components/ui/styles";
-import { getSearchIndex } from "@/lib/content";
+import { SearchBrowser } from "@/components/search/search-browser";
+import { section, visuallyHidden } from "@/components/ui/styles";
+import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Search" };
 
 /**
- * Static page: the search index is embedded at build time and filtered in the
- * browser, so search works on Cloudflare's free static hosting.
+ * Static page: the results are worked out in the browser from /search.json, so
+ * search works on Cloudflare's free static hosting. Live shows no title here.
  */
-export default async function SearchPage() {
-  const index = await getSearchIndex();
+export default function SearchPage() {
   return (
-    <section className={section}>
-      <div className={container}>
-        <h1 className={pageTitle}>Search</h1>
-        <Suspense>
-          <SearchResults index={index} />
-        </Suspense>
-      </div>
+    <section className={cn(section, "pt-0 pb-8 md:pt-0 md:pb-[72px]")}>
+      <h1 className={visuallyHidden}>Search</h1>
+      <Suspense>
+        <SearchBrowser />
+      </Suspense>
     </section>
   );
 }

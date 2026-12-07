@@ -6,19 +6,20 @@ import { cn } from "@/lib/cn";
 import { num, str, type SectionProps } from "./utils";
 
 /**
- * Desktop layout per image side. Live split: 532px text / 893px image at 1425px
- * (2:1 image). On phones the image always comes first, above the text.
+ * Desktop layout per image side (homepage "Global CRO"). Live: the text column is
+ * half the width up to 532px, the 2:1 image takes the rest; both centred
+ * vertically, text padded 25px top/bottom. Phones: a square image inset 16px, then the text.
  */
 const layouts: Record<string, { grid: string; media: string; content: string }> = {
   right: {
-    grid: "md:grid-cols-[minmax(0,532fr)_minmax(0,893fr)]",
+    grid: "md:grid-cols-[min(50%,532px)_minmax(0,1fr)]",
     media: "md:order-2",
-    content: "md:py-[28px] md:pr-8 md:pl-12",
+    content: "md:py-[25px] md:pr-8 md:pl-12",
   },
   left: {
-    grid: "md:grid-cols-[minmax(0,893fr)_minmax(0,532fr)]",
+    grid: "md:grid-cols-[minmax(0,1fr)_min(50%,532px)]",
     media: "",
-    content: "md:py-[28px] md:pr-12 md:pl-8",
+    content: "md:py-[25px] md:pr-12 md:pl-8",
   },
 };
 
@@ -136,15 +137,25 @@ export function ImageWithTextSection(props: SectionProps) {
     content: layouts.right.content,
   };
   return (
-    <section className={cn("grid grid-cols-[1fr] items-start", layout.grid, v.background === "light" && sectionLight)}>
+    <section
+      className={cn(
+        "grid grid-cols-[1fr] items-center px-4 pt-8 pb-7 md:px-0 md:py-0",
+        layout.grid,
+        v.background === "light" && sectionLight,
+      )}
+    >
       <div className={cn("-order-1", layout.media)}>
         {str(v.image) ? (
           // eslint-disable-next-line @next/next/no-img-element -- full-bleed half image
-          <img src={str(v.image)!} alt="" loading="lazy" className="aspect-[2/1] w-full object-cover" />
+          <img src={str(v.image)!} alt="" loading="lazy" className="aspect-square w-full object-cover md:aspect-[2/1]" />
         ) : null}
       </div>
-      <div className={cn("px-4 py-8", layout.content)}>
-        {heading ? <h2 className="mb-[5px] text-[28px] leading-[35px]">{heading}</h2> : null}
+      <div className={cn("pt-[43px]", layout.content)}>
+        {heading ? (
+          <h2 className="mb-[2px] text-[22px] leading-[27.5px] tracking-[0.55px] md:mb-[5px] md:text-[28px] md:leading-[35px] md:tracking-[0.7px]">
+            {heading}
+          </h2>
+        ) : null}
         <RichText content={v.body} />
         {str(v.buttonLabel) && str(v.buttonLink) ? (
           <Link href={str(v.buttonLink)!} className={cn(button, "mt-6")}>
