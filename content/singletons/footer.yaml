@@ -1,41 +1,46 @@
 columns:
-  - heading: "About Mascot Spincontrol India Pvt. Ltd."
-    boldText: ""
-    text: "We are a Global Clinical Research Organisation helping beauty care, derma care, personal care and home care brands deliver their promise by clinically testing and substantiating their claims."
+  - heading: About Mascot Spincontrol India Pvt. Ltd.
+    text: >-
+      We are a Global Clinical Research Organisation helping beauty care, derma
+      care, personal care and home care brands deliver their promise by
+      clinically testing and substantiating their claims.
     links: []
     showSocial: false
-  - heading: "Quick links"
-    boldText: ""
-    text: ""
+  - heading: Quick links
     links:
-      - label: "Our Team"
-        href: "/pages/teams"
-      - label: "Privacy Policy"
-        href: "/pages/privacy-policy"
-      - label: "Careers"
-        href: "/pages/careers"
-      - label: "FAQs"
-        href: "/pages/faq"
-      - label: "Volunteer Opportunity"
-        href: "/pages/volunteer-opportunity"
-      - label: "Download Brochure"
-        href: "/pages/brochure"
-      - label: "Contact"
-        href: "/pages/contact"
+      - label: Our Team
+        href: /pages/teams
+      - label: Privacy Policy
+        href: /pages/privacy-policy
+      - label: Careers
+        href: /pages/careers
+      - label: FAQs
+        href: /pages/faq
+      - label: Volunteer Opportunity
+        href: /pages/volunteer-opportunity
+      - label: Download Brochure
+        href: /pages/brochure
+      - label: Contact
+        href: /pages/contact
     showSocial: false
-  - heading: "Address"
-    boldText: "MASCOT SPINCONTROL INDIA PVT LTD\nCorporate Office & Global Clinical Research Organisation"
-    text: "Office No. 405 to 408 B-Wing, 4th Floor, Kohinoor City Commercial 1, Kirol Road, Off. LBS Marg, Kurla West, Mumbai- 400070."
+  - heading: Address
+    boldText: |-
+      MASCOT SPINCONTROL INDIA PVT LTD
+      Corporate Office & Global Clinical Research Organisation
+    text: >-
+      Office No. 405 to 408 B-Wing, 4th Floor, Kohinoor City Commercial 1, Kirol
+      Road, Off. LBS Marg, Kurla West, Mumbai- 400070.
     links: []
     showSocial: true
 social:
-  - platform: "facebook"
-    url: "https://www.facebook.com/mascotspincontrolindia"
-  - platform: "instagram"
-    url: "https://www.instagram.com/mascotspincontrol/"
-  - platform: "linkedin"
-    url: "https://www.linkedin.com/company/mascot-spincontrol-india-pvt-ltd/"
-  - platform: "youtube"
-    url: "https://www.youtube.com/@MascotSpincontrolIndia"
-bottomText: ""
-whatsappNumber: "919820055513"
+  - platform: facebook
+    url: https://www.facebook.com/mascotspincontrolindia
+  - platform: instagram
+    url: https://www.instagram.com/mascotspincontrol/
+  - platform: linkedin
+    url: https://www.linkedin.com/company/mascot-spincontrol-india-pvt-ltd/
+  - platform: youtube
+    url: https://www.youtube.com/@MascotSpincontrolIndia
+  - platform: x
+    url: https://x.com/ElonMusk
+whatsappNumber: '919820055513'
