@@ -3,7 +3,8 @@ import type { CSSProperties } from "react";
 import { getAnnouncement, getHeader } from "@/lib/content";
 import { cn } from "@/lib/cn";
 import { AnnouncementBar } from "./announcement-bar";
-import { ChevronDown, SearchIcon } from "@/components/ui/icons";
+import { ChevronDown } from "@/components/ui/icons";
+import { SearchButton } from "@/components/search/search-overlay";
 import { MobileMenu } from "./mobile-menu";
 
 /** Top-level menu entries (links and dropdown triggers). */
@@ -94,9 +95,7 @@ export async function SiteHeader() {
           {/* Same width as the live search + account icon group, so the menu centres identically
               (desktop only: it would overflow the 40px mobile column). */}
           <div className="flex min-w-0 items-center justify-end gap-4 md:col-start-4 md:row-start-1 nav:col-start-3 nav:min-w-[84px]">
-            <Link href="/search" aria-label="Search">
-              <SearchIcon className="size-[22px]" />
-            </Link>
+            <SearchButton />
           </div>
         </div>
       </header>

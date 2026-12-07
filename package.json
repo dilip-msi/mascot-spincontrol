@@ -20,6 +20,7 @@
     "@keystatic/next": "^5.0.5",
     "@markdoc/markdoc": "^0.4.0",
     "@opennextjs/cloudflare": "^1.20.19",
+    "minisearch": "^7.2.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

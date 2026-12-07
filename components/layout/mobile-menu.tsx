@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+import { openSearch } from "@/lib/search";
 import { ChevronDown, CloseIcon, MenuIcon } from "@/components/ui/icons";
 
 export type MenuItem = {
@@ -70,9 +71,17 @@ export function MobileMenu({ menu, className }: { menu: readonly MenuItem[]; cla
           aria-label="Mobile"
         >
           <div className="flex items-center justify-between border-b border-hairline p-4">
-            <Link href="/search" tabIndex={open ? 0 : -1}>
+            <a
+              href="/search"
+              tabIndex={open ? 0 : -1}
+              onClick={(e) => {
+                e.preventDefault();
+                setOpen(false);
+                openSearch();
+              }}
+            >
               Search
-            </Link>
+            </a>
             <button
               type="button"
               className="cursor-pointer p-1"

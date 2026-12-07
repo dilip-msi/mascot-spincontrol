@@ -2,6 +2,7 @@ import { createReader } from "@keystatic/core/reader";
 import Markdoc, { type Node } from "@markdoc/markdoc";
 import keystaticConfig from "@/keystatic.config";
 import { getImageSize } from "@/lib/image-size";
+import type { SearchEntry } from "@/lib/search";
 
 /**
  * Read-only access to the CMS content in /content.
@@ -269,40 +270,60 @@ export async function getRelatedServices(slug: string, limit = 4) {
   }, []);
 }
 
-export type SearchEntry = { type: "service" | "page" | "article"; title: string; href: string; image: string | null; text: string };
+/** Plain text of a Markdoc field (read lazily by `.all()`), for the search index. */
+async function markdocText(field: unknown, limit = 2000): Promise<string> {
+  const value = typeof field === "function" ? await (field as () => Promise<unknown>)() : field;
+  if (!isMarkdocField(value)) return "";
+  const parts: string[] = [];
+  for (const node of value.node.walk()) {
+    if (node.type === "text" && typeof node.attributes.content === "string") parts.push(node.attributes.content);
+  }
+  return parts.join(" ").replace(/\s+/g, " ").trim().slice(0, limit);
+}
 
-/** Everything the /search page can find. Built once at build time. */
+/**
+ * Everything the site search can find, served as /search.json (built once at
+ * build time): the tests first, then collections and blog posts, each with its
+ * tags and the text it can be found by. Site pages (About us, team, careers…)
+ * are left out on purpose: search is for finding tests.
+ */
 export async function getSearchIndex(): Promise<SearchEntry[]> {
   return safe(async () => {
-    const [services, pages, articles] = await Promise.all([
+    const [services, collections, articles] = await Promise.all([
       reader.collections.services.all(),
-      reader.collections.pages.all(),
+      reader.collections.collections.all(),
       readPublishedArticles(),
     ]);
-    return [
+    return Promise.all([
       ...services
         .filter((s) => s.entry.published)
-        .map((s) => ({
-          type: "service" as const,
+        .map(async (s) => ({
+          type: "product" as const,
           title: s.entry.title,
           href: `/products/${s.slug}`,
           image: s.entry.images[0] ?? null,
-          text: s.entry.summary,
+          tags: s.entry.tags.join(" "),
+          text: [s.entry.summary, await markdocText(s.entry.body)].filter(Boolean).join(" "),
         })),
-      ...pages
-        .filter((p) => p.entry.published)
-        .map((p) => ({ type: "page" as const, title: p.entry.title, href: `/pages/${p.slug}`, image: null, text: "" })),
-      ...(await reader.collections.jobs.all())
-        .filter((j) => j.entry.open)
-        .map((j) => ({ type: "page" as const, title: j.entry.title, href: `/careers/${j.slug}`, image: null, text: j.entry.location })),
-      ...articles.map((a) => ({
+      ...collections
+        .filter((c) => c.entry.published)
+        .map(async (c) => ({
+          type: "collection" as const,
+          title: c.entry.title,
+          href: `/collections/${c.slug}`,
+          image: c.entry.image ?? null,
+          tags: "",
+          text: await markdocText(c.entry.description),
+        })),
+      ...articles.map(async (a) => ({
         type: "article" as const,
         title: a.entry.title,
         href: `/blogs/${a.entry.blog}/${a.slug}`,
         image: a.entry.image,
-        text: a.entry.excerpt,
+        tags: a.entry.tags.join(" "),
+        text: [a.entry.excerpt, await markdocText(a.entry.body)].filter(Boolean).join(" "),
       })),
-    ];
+    ]);
   }, []);
 }
 

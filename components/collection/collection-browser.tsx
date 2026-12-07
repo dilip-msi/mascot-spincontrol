@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { serviceCardStyles, type ServiceCardData } from "@/components/cards/service-card";
 import { ChevronDown, ChevronLeft, ChevronRight, CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { openSearch } from "@/lib/search";
 
 /*
  * Collection page body, rebuilt from the live theme (Blockshop "collection
@@ -29,7 +30,7 @@ const sortOptions: { value: Sort; label: string }[] = [
 ];
 type Panel = "browse" | "sort" | "refine";
 type Layout = "small" | "large";
-const LAYOUT_KEY = "collection-layout";
+export const LAYOUT_KEY = "collection-layout";
 
 function sortServices(services: ServiceCardData[], sort: Sort) {
   if (sort === "manual") return services;
@@ -49,7 +50,7 @@ function parseParams(search: string) {
 /* The address and the saved grid size are read as external stores, so the static
    HTML (page 1, featured order, small grid) is replaced right after it loads. */
 const CHANGE = "collection-browser-change";
-function subscribe(callback: () => void) {
+export function subscribe(callback: () => void) {
   window.addEventListener("popstate", callback);
   window.addEventListener("storage", callback);
   window.addEventListener(CHANGE, callback);
@@ -59,12 +60,12 @@ function subscribe(callback: () => void) {
     window.removeEventListener(CHANGE, callback);
   };
 }
-const notify = () => window.dispatchEvent(new Event(CHANGE));
+export const notify = () => window.dispatchEvent(new Event(CHANGE));
 
 /** Toolbar text buttons (live: 14px, 1px letter spacing, uppercase; 13px on phones). */
-const toolbarButton =
+export const toolbarButton =
   "h-8 cursor-pointer rounded-2xl px-4 text-[13px] leading-[22.5px] tracking-[1px] uppercase md:px-3 md:text-[14px] md:leading-[24px]";
-const pill = "rounded-[20px] border border-hairline";
+export const pill = "rounded-[20px] border border-hairline";
 
 export function CollectionBrowser({
   slug,
@@ -303,14 +304,19 @@ export function CollectionBrowser({
               <p className="px-[17px] pb-2 text-[13px] leading-[24px]">No filters are available for these tests.</p>
             </PanelSection>
           </div>
-          <Link
+          <a
             href="/search"
             tabIndex={open ? 0 : -1}
             className="flex items-center gap-3 border-t border-hairline px-8 py-[33px] text-[13px] leading-[24px] capitalize"
+            onClick={(e) => {
+              e.preventDefault();
+              setOpen(false);
+              openSearch();
+            }}
           >
             <SearchIcon className="size-6" />
             Search by name
-          </Link>
+          </a>
           <div className="grid grid-cols-2 gap-4 border-t border-hairline p-4">
             <button
               type="button"
@@ -335,7 +341,7 @@ export function CollectionBrowser({
   );
 }
 
-function LayoutButton({
+export function LayoutButton({
   active,
   label,
   onClick,
@@ -360,7 +366,7 @@ function LayoutButton({
 }
 
 /** The theme's grid icons: 2×2 (large view) or 3×3 (small view) squares. */
-function GridIcon({ cells }: { cells: 2 | 3 }) {
+export function GridIcon({ cells }: { cells: 2 | 3 }) {
   const size = cells === 2 ? 5 : 3;
   const step = cells === 2 ? 7 : 5;
   return (
@@ -372,7 +378,7 @@ function GridIcon({ cells }: { cells: 2 | 3 }) {
   );
 }
 
-function PageArrow({
+export function PageArrow({
   hidden,
   href,
   label,
@@ -405,7 +411,7 @@ function PageArrow({
   );
 }
 
-function PanelSection({
+export function PanelSection({
   title,
   open,
   onToggle,
@@ -438,7 +444,7 @@ function PanelSection({
   );
 }
 
-function Choice({
+export function Choice({
   label,
   selected,
   tabbable,
