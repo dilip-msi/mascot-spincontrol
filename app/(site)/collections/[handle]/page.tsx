@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { RichText } from "@/components/ui/rich-text";
-import { ServiceCard } from "@/components/cards/service-card";
-import { cardGrid, containerWide, section, sectionHeading, visuallyHidden } from "@/components/ui/styles";
+import { CollectionBrowser } from "@/components/collection/collection-browser";
+import { section, sectionHeading, visuallyHidden } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
-import { getCollection, getCollectionSlugs } from "@/lib/content";
+import { getCollection, getCollectionCards, getCollectionSlugs } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 // Only the handles that exist in the CMS are built; any other URL is a 404.
@@ -24,32 +23,34 @@ export async function generateMetadata({ params }: PageProps<"/collections/[hand
 
 export default async function CollectionPage({ params }: PageProps<"/collections/[handle]">) {
   const { handle } = await params;
-  const collection = await getCollection(handle);
+  const [collection, slugs] = await Promise.all([getCollection(handle), getCollectionSlugs()]);
   if (!collection) notFound();
+  // "Browse collections" in the side panel: every published collection, A-Z (live).
+  const collections = (await getCollectionCards(slugs))
+    .map(({ slug, title }) => ({ slug, title }))
+    .sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }));
 
   return (
-    <section className={section}>
-      <div className={containerWide}>
-        {/* The live theme shows this fixed heading above every collection. As a <p>
-            it has no heading letter-spacing on desktop. */}
-        <p className={cn(sectionHeading, "mb-12 font-heading uppercase md:mb-12 md:tracking-[normal]")}>
-          Marketing Claims
-        </p>
-        <Breadcrumbs
-          items={[{ label: "Home", href: "/" }, { label: "Product Testing", href: "/collections/product-testing" }, { label: collection.title }]}
-        />
-        <h1 className={visuallyHidden}>{collection.title}</h1>
-        {collection.description ? (
-          <div className="rich-text mb-8">
-            <RichText content={collection.description} />
-          </div>
-        ) : null}
-        <div className={cardGrid}>
-          {collection.services.map((s) => (
-            <ServiceCard key={s.slug} service={s} />
-          ))}
-        </div>
-      </div>
+    <section className={cn(section, "pb-8 md:pb-[72px]")}>
+      {/* The live theme shows this fixed heading above every collection. As a <p>
+          it has no heading letter-spacing on desktop. The collection's own
+          description is not shown (the live collection header is switched off). */}
+      <p className={cn(sectionHeading, "mb-0 font-heading uppercase md:mb-0 md:tracking-[normal]")}>Marketing Claims</p>
+      <h1 className={visuallyHidden}>{collection.title}</h1>
+      <CollectionBrowser
+        slug={handle}
+        services={collection.services}
+        collections={collections}
+        breadcrumbs={
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Product Testing", href: "/collections/product-testing" },
+              { label: collection.title },
+            ]}
+          />
+        }
+      />
     </section>
   );
 }

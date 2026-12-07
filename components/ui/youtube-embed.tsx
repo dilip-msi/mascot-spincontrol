@@ -13,13 +13,13 @@ export function YouTubeEmbed({
 }: {
   url: string;
   title: string;
-  /** Homepage video: full width, fixed 700px tall like the live embed (16:9 on phones). */
+  /** Homepage video: full width, 700px tall like the live embed (phones: 300px, inset 16px). */
   feature?: boolean;
 }) {
   const id = youtubeId(url);
   if (!id) return null;
   return (
-    <div className={cn("relative aspect-video w-full", feature && "md:aspect-auto md:h-[700px]")}>
+    <div className={cn("relative aspect-video w-full", feature && "aspect-auto h-[300px] md:h-[700px]")}>
       <iframe
         className="absolute inset-0 size-full"
         src={`https://www.youtube-nocookie.com/embed/${id}`}
