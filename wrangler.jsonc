@@ -22,8 +22,13 @@
   // is simulated (the email is printed, not sent); add "remote": true to send
   // real email while testing.
   "send_email": [{ "name": "EMAIL" }],
-  // Email settings (not secret). TESTING: everything goes to dilip@ until the
-  // site goes live; then FORM_EMAIL_TO = info@…, CAREERS_EMAIL_TO = hr@….
+  // Email settings (not secret). Emails are sent from FORM_EMAIL_FROM with the
+  // visitor's email as the sender name and Reply-To (lib/email.ts).
+  //
+  // TESTING: everything goes to dilip@ until the site goes live. For production
+  // swap in the commented lines (comma-separated lists are fine):
+  //   "FORM_EMAIL_TO": "mohit@mascotspincontrol.in, info@mascotspincontrol.in, social@mascotspincontrol.com, imaan@mascotspincontrol.in",
+  //   "CAREERS_EMAIL_TO": "hr@mascotspincontrol.in",
   "vars": {
     "FORM_EMAIL_FROM": "website@mascotspincontrol.in",
     "FORM_EMAIL_FROM_NAME": "Mascot Spincontrol Website",

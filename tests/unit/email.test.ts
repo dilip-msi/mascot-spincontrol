@@ -7,7 +7,7 @@ vi.mock("@opennextjs/cloudflare", () => ({
   getCloudflareContext: async () => ({ env }),
 }));
 
-const { sendEmail } = await import("@/lib/email");
+const { sendEmail, submissionSubject } = await import("@/lib/email");
 
 beforeEach(() => {
   send.mockReset().mockResolvedValue({ messageId: "test" });
@@ -30,10 +30,43 @@ describe("sendEmail", () => {
     });
     expect(result).toEqual({ ok: true });
     const message = send.mock.calls[0][0];
-    expect(message.from).toEqual({ email: "website@mascotspincontrol.in", name: "Mascot Spincontrol Website" });
+    // Like the old Shopify emails: "visitor@example.com <website@…>".
+    expect(message.from).toEqual({ email: "website@mascotspincontrol.in", name: "visitor@example.com" });
     expect(message.to).toEqual(["dilip@mascotspincontrol.in"]);
     expect(message.replyTo).toBe("visitor@example.com");
     expect(message.subject).toBe("Website form: Contact Us – Test");
+  });
+
+  it("uses the website name as sender when the visitor gave no email", async () => {
+    await sendEmail({ inbox: "forms", subject: "x", rows: [] });
+    expect(send.mock.calls[0][0].from).toEqual({ email: "website@mascotspincontrol.in", name: "Mascot Spincontrol Website" });
+  });
+
+  it("writes the subject like the old form app, in India time", () => {
+    // 19:49 UTC on 4 Dec = 01:19 AM on 5 Dec in India.
+    expect(submissionSubject("Contact Us", new Date("2026-12-04T19:49:00Z"))).toBe(
+      "New Contact Us submission received on 12/05/2026 at 01:19 AM",
+    );
+    expect(submissionSubject("Brochure Download", new Date("2026-12-05T07:19:00Z"))).toBe(
+      "New Brochure Download submission received on 12/05/2026 at 12:49 PM",
+    );
+  });
+
+  it("lays the email out like the old one, with email and phone links", async () => {
+    await sendEmail({
+      inbox: "forms",
+      subject: "x",
+      rows: [
+        ["Name", "Test"],
+        ["Email", "visitor@example.com"],
+        ["Phone Number", "India +91 98788 73602"],
+      ],
+    });
+    const { html, text } = send.mock.calls[0][0];
+    expect(html).toContain("Hey Mascot,<br>Someone just submitted a response to your form.<br>Please find the details below:");
+    expect(html).toContain('href="mailto:visitor@example.com"');
+    expect(html).toContain('href="tel:+919878873602"');
+    expect(text).toContain("Name:\nTest");
   });
 
   it("sends job applications to CAREERS_EMAIL_TO with the attachment", async () => {
@@ -69,7 +102,7 @@ describe("sendEmail", () => {
     expect(html).toContain("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;");
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("Empty");
-    expect(text).toContain('Message: <script>alert("x")</script>');
+    expect(text).toContain('Message:\n<script>alert("x")</script>');
   });
 
   it("reports not-configured without a binding, sender or recipient", async () => {

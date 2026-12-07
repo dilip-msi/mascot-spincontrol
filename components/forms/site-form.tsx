@@ -81,12 +81,20 @@ export function SiteForm({ formId, brochureUrl }: { formId: string; brochureUrl?
     }
   }, [state.status, definition, brochureUrl]);
 
-  // "Inquire Now" on a service page links here with ?service=<name>: pre-fill the claims box.
+  // "Inquire Now" on a service page links here with ?service=<name>: pre-fill the
+  // claims box and send the test's name and the page with the form, so the email
+  // says where the visitor came from.
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
     const service = new URLSearchParams(window.location.search).get("service");
-    const claims = formRef.current?.elements.namedItem("claims");
+    const claims = form.elements.namedItem("claims");
     if (service && claims instanceof HTMLTextAreaElement && !claims.value) claims.value = service;
+    const serviceInput = form.elements.namedItem("service");
+    if (service && serviceInput instanceof HTMLInputElement) serviceInput.value = service;
+    const pageInput = form.elements.namedItem("page");
+    if (pageInput instanceof HTMLInputElement) pageInput.value = window.location.pathname + window.location.search;
   }, []);
 
   if (!definition) return null;
@@ -105,6 +113,8 @@ export function SiteForm({ formId, brochureUrl }: { formId: string; brochureUrl?
       {/* Hidden and honeypot controls carry the field classes too, as the old
           form-wide selectors styled every label and input. */}
       <input type="hidden" name="formId" value={formId} className={control} />
+      <input type="hidden" name="service" defaultValue="" className={control} />
+      <input type="hidden" name="page" defaultValue="" className={control} />
       {/* Honeypot field, hidden from people. */}
       <div aria-hidden="true" className={visuallyHidden}>
         <label className={label}>

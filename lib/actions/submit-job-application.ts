@@ -1,6 +1,6 @@
 "use server";
 
-import { sendEmail } from "@/lib/email";
+import { sendEmail, submissionSubject } from "@/lib/email";
 
 export type ApplicationState = { status: "idle" | "success" | "error"; message: string };
 
@@ -38,10 +38,9 @@ export async function submitJobApplication(_prev: ApplicationState, formData: Fo
     return { status: "error", message: "Your resume is larger than 5 MB. Please upload a smaller file." };
   }
 
-  const fullName = `${firstName} ${lastName}`.trim();
   const result = await sendEmail({
     inbox: "careers",
-    subject: `Job application: ${job || "Careers"} – ${fullName}`,
+    subject: submissionSubject(`Job Application (${job || "Careers"})`),
     rows: [
       ["Job", job],
       ["First Name", firstName],

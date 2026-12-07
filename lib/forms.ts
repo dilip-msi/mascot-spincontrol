@@ -15,6 +15,11 @@ export type FormField = {
 
 export type FormDefinition = {
   title: string;
+  /**
+   * Names the form in the email subject ("New <emailName> submission received
+   * on …"), so the team knows which form the visitor used.
+   */
+  emailName: string;
   submitLabel: string;
   successMessage: string;
   /** Live contact form: no border box and no title (the page heading introduces it). */
@@ -35,6 +40,7 @@ const turnaround: FormField = {
 export const forms: Record<string, FormDefinition> = {
   contact: {
     title: "Contact Us",
+    emailName: "Contact Us",
     plain: true,
     submitLabel: "Submit",
     successMessage: "Thank you for contacting us! We will get back to you within 48 hours.",
@@ -51,6 +57,7 @@ export const forms: Record<string, FormDefinition> = {
   },
   brochure: {
     title: "Download Brochure",
+    emailName: "Brochure Download",
     submitLabel: "Submit",
     successMessage: "Thank you! Your brochure download will start now.",
     redirectToBrochure: true,
@@ -70,6 +77,7 @@ export const forms: Record<string, FormDefinition> = {
   },
   volunteer: {
     title: "Contact Us",
+    emailName: "Volunteer Opportunity",
     submitLabel: "Submit",
     successMessage: "Thank you for your submission",
     fields: [
@@ -80,6 +88,7 @@ export const forms: Record<string, FormDefinition> = {
   },
   pledge: {
     title: "Pledge With Us",
+    emailName: "Pledge With Us",
     submitLabel: "Submit",
     successMessage:
       "Thank you for taking the pledge! Please email your videos to info@mascotspincontrol.in.",
@@ -93,6 +102,7 @@ export const forms: Record<string, FormDefinition> = {
   },
   clients: {
     title: "Get in touch",
+    emailName: "Clients Enquiry",
     submitLabel: "Submit",
     successMessage: "Thank you for your submission",
     fields: [

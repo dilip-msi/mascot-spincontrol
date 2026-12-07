@@ -1,6 +1,6 @@
 "use server";
 
-import { sendEmail } from "@/lib/email";
+import { sendEmail, submissionSubject } from "@/lib/email";
 import { forms } from "@/lib/forms";
 
 export type FormState = { status: "idle" | "success" | "error"; message: string };
@@ -10,7 +10,8 @@ const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 /**
  * Receives website form submissions (contact, brochure, volunteer, pledge,
- * clients) and emails them to FORM_EMAIL_TO. See lib/email.ts for settings.
+ * clients) and emails them to FORM_EMAIL_TO, with a subject naming the form
+ * and the time. See lib/email.ts for settings.
  */
 export async function submitForm(_prev: FormState, formData: FormData): Promise<FormState> {
   const formId = String(formData.get("formId") ?? "");
@@ -35,12 +36,21 @@ export async function submitForm(_prev: FormState, formData: FormData): Promise<
     f.label,
     f.type === "tel" && value(f.name) ? `${value(`${f.name}_country`)} ${value(f.name)}`.trim() : value(f.name),
   ]);
-  const name = definition.fields.find((f) => f.name === "name");
+  // "Inquire Now" on a test's page opens the contact form with ?service=<test>:
+  // name the email after the test so the team sees what the visitor asked about.
+  const service = value("service").slice(0, 200);
+  const source = formId === "contact" && service ? `Product Enquiry (${service})` : definition.emailName;
+  const page = value("page").slice(0, 500);
 
   const result = await sendEmail({
     inbox: "forms",
-    subject: `Website form: ${definition.title}${name && value(name.name) ? ` – ${value(name.name)}` : ""}`,
-    rows: [["Form", definition.title], ...rows],
+    subject: submissionSubject(source),
+    rows: [
+      ...(service ? ([["Enquiry For", service]] as [string, string][]) : []),
+      ...rows,
+      ["Form", source],
+      ["Submitted From", page],
+    ],
     replyTo: email && isEmail(value(email.name)) ? value(email.name) : undefined,
   });
 
