@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Email } from "@/lib/email";
 
 const sendEmail = vi.fn<(email: Email) => Promise<{ ok: true } | { ok: false; reason: "not-configured" | "failed" }>>();
-vi.mock("@/lib/email", () => ({ sendEmail: (email: Email) => sendEmail(email) }));
+vi.mock("@/lib/email", async (original) => ({
+  ...(await original<typeof import("@/lib/email")>()),
+  sendEmail: (email: Email) => sendEmail(email),
+}));
 
 const { submitForm } = await import("@/lib/actions/submit-form");
 const { submitJobApplication } = await import("@/lib/actions/submit-job-application");
@@ -36,10 +39,21 @@ describe("submitForm (website forms)", () => {
     expect(result).toEqual({ status: "success", message: "Thank you for contacting us! We will get back to you within 48 hours." });
     const email = sendEmail.mock.calls[0][0];
     expect(email.inbox).toBe("forms");
-    expect(email.subject).toBe("Website form: Contact Us – Test Visitor");
+    expect(email.subject).toMatch(/^New Contact Us submission received on \d\d\/\d\d\/\d{4} at \d\d:\d\d [AP]M$/);
     expect(email.replyTo).toBe("visitor@example.com");
     expect(email.rows).toContainEqual(["Phone Number", "India +91 9876543210"]);
     expect(email.rows).toContainEqual(["Desired Claims", "SPF Value"]);
+  });
+
+  it("names the form and the test in the subject for Inquire Now and the brochure", async () => {
+    await submitForm(idle, form({ ...contact, service: "SPF Value", page: "/pages/contact?service=SPF%20Value" }));
+    const enquiry = sendEmail.mock.calls[0][0];
+    expect(enquiry.subject).toMatch(/^New Product Enquiry \(SPF Value\) submission received on /);
+    expect(enquiry.rows[0]).toEqual(["Enquiry For", "SPF Value"]);
+    expect(enquiry.rows).toContainEqual(["Submitted From", "/pages/contact?service=SPF%20Value"]);
+
+    await submitForm(idle, form({ ...contact, formId: "brochure" }));
+    expect(sendEmail.mock.calls[1][0].subject).toMatch(/^New Brochure Download submission received on /);
   });
 
   it("lists every missing required field and sends nothing", async () => {
@@ -82,7 +96,7 @@ describe("submitJobApplication", () => {
     expect(result.status).toBe("success");
     const email = sendEmail.mock.calls[0][0];
     expect(email.inbox).toBe("careers");
-    expect(email.subject).toBe("Job application: Consultant Dermatologist – Test Applicant");
+    expect(email.subject).toMatch(/^New Job Application \(Consultant Dermatologist\) submission received on /);
     expect(email.replyTo).toBe("applicant@example.com");
     expect(email.attachments?.[0]).toMatchObject({ filename: "cv.pdf", type: "application/pdf" });
     expect(email.attachments?.[0].content.byteLength).toBe(100);

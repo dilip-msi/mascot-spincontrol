@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { submitJobApplication, type ApplicationState } from "@/lib/actions/submit-job-application";
 import { cn } from "@/lib/cn";
+import { trackEvent } from "@/lib/analytics";
 import { visuallyHidden } from "@/components/ui/styles";
 import { useFormSubmit } from "./use-form-submit";
 
@@ -31,6 +32,11 @@ const submit =
 /** "Submit your application" form on a job page, laid out like the live job board. */
 export function JobApplicationForm({ job }: { job: string }) {
   const [state, action, pending] = useActionState(submitJobApplication, initial);
+
+  // Google Analytics: each sent application shows up live in GA4 → Realtime.
+  useEffect(() => {
+    if (state.status === "success") trackEvent("job_application", { job });
+  }, [state.status, job]);
   const onSubmit = useFormSubmit(action);
 
   if (state.status === "success") {

@@ -19,12 +19,20 @@ const reader = createReader(process.cwd(), keystaticConfig);
 
 export type RenderTree = unknown;
 
+/**
+ * Checks the node's shape rather than `instanceof Markdoc.Ast.Node`: the reader
+ * and this file can load different builds (ESM/CJS) of Markdoc, which makes
+ * `instanceof` fail and the field look empty.
+ */
 function isMarkdocField(value: unknown): value is { node: Node } {
+  if (typeof value !== "object" || value === null || !("node" in value)) return false;
+  const node = (value as { node: unknown }).node;
   return (
-    typeof value === "object" &&
-    value !== null &&
-    "node" in value &&
-    (value as { node: unknown }).node instanceof Markdoc.Ast.Node
+    typeof node === "object" &&
+    node !== null &&
+    "$$mdtype" in node &&
+    (node as { $$mdtype: unknown }).$$mdtype === "Node" &&
+    typeof (node as { walk?: unknown }).walk === "function"
   );
 }
 

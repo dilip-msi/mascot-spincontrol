@@ -55,7 +55,9 @@ const nextConfig: NextConfig = {
       { source: "/pages/volunteer-opportunities", destination: "/pages/volunteer-opportunity", permanent: true },
       { source: "/blogs/news", destination: "/blogs/latest-posts", permanent: true },
       { source: "/blogs/news/:path*", destination: "/blogs/latest-posts", permanent: true },
-      { source: "/pages/turnkey-advise-text", destination: "/pages/turnkey-advise", permanent: true },
+      // Turnkey Advice was removed: old links and search results land on the homepage.
+      { source: "/pages/turnkey-advise", destination: "/", permanent: true },
+      { source: "/pages/turnkey-advise-text", destination: "/", permanent: true },
       { source: "/collections/best-sellers", destination: "/collections/product-testing", permanent: true },
       { source: "/products/open-patch-test-8-days", destination: "/products/opthalmologically-tested-can-vary-depending-on-product", permanent: true },
       { source: "/products/closed-patch-test-8-days", destination: "/products/hripthuman-repeat-insult-patch-test-41-days", permanent: true },

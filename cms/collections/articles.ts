@@ -7,7 +7,7 @@ export const articles = collection({
   path: "content/articles/*",
   format: { contentField: "body" },
   entryLayout: "content",
-  columns: ["title", "publishedAt"],
+  columns: ["title", "publishedAt", "published"],
   schema: {
     title: fields.slug({
       name: { label: "Title", validation: { isRequired: true } },

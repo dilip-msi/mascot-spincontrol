@@ -1,4 +1,5 @@
 import MiniSearch from "minisearch";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * Site search, shared by the search box (header) and the /search page.
@@ -108,18 +109,13 @@ export function loadSearchIndex(): Promise<SearchEntry[]> {
   return cache;
 }
 
-type Tracker = { gtag?: (...args: unknown[]) => void; dataLayer?: unknown[] };
-
 /**
  * Reports a search to Google Analytics as a "search" event (GA4's recommended
  * name) with the words typed and how many results came back, so searches with
- * no results show up too. Uses gtag when the Google tag is installed, otherwise
- * Google Tag Manager's dataLayer; does nothing when neither is set up.
+ * no results show up too.
  */
 export function trackSearch(term: string, results: number, source: "search_box" | "results_page") {
-  const w = window as unknown as Tracker;
-  const params = { search_term: term.trim().toLowerCase(), results_count: results, search_source: source };
-  if (!params.search_term) return;
-  if (typeof w.gtag === "function") w.gtag("event", "search", params);
-  else if (Array.isArray(w.dataLayer)) w.dataLayer.push({ event: "search", ...params });
+  const search_term = term.trim().toLowerCase();
+  if (!search_term) return;
+  trackEvent("search", { search_term, results_count: results, search_source: source });
 }

@@ -8,6 +8,7 @@ export const pages = collection({
   path: "content/pages/*",
   format: { contentField: "body" },
   entryLayout: "content",
+  columns: ["title", "published"],
   schema: {
     title: fields.slug({
       name: { label: "Title", validation: { isRequired: true } },
