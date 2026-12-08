@@ -11,7 +11,7 @@ export const jobs = collection({
   path: "content/jobs/*",
   format: { contentField: "description" },
   entryLayout: "content",
-  columns: ["title", "postedAt"],
+  columns: ["title", "postedAt", "open"],
   schema: {
     title: fields.slug({
       name: { label: "Job title", validation: { isRequired: true } },

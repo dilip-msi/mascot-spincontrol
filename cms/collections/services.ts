@@ -7,7 +7,7 @@ export const services = collection({
   path: "content/services/*",
   format: { contentField: "body" },
   entryLayout: "content",
-  columns: ["title"],
+  columns: ["title", "published"],
   schema: {
     title: fields.slug({
       name: { label: "Title", validation: { isRequired: true } },

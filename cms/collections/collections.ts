@@ -6,6 +6,7 @@ export const collections = collection({
   slugField: "title",
   path: "content/collections/*",
   format: { contentField: "description" },
+  columns: ["title", "published"],
   schema: {
     title: fields.slug({
       name: { label: "Title", validation: { isRequired: true } },
