@@ -6,7 +6,8 @@ import { hasPageHeader, Sections } from "@/components/sections";
 import { container, pageCrumbs, pageTitle, section, visuallyHidden } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { getPage, getPageSlugs } from "@/lib/content";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 // Only the handles that exist in the CMS are built; any other URL is a 404.
 export const dynamicParams = false;
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/pages/[handle]">)
   const { handle } = await params;
   const page = await getPage(handle);
   if (!page) return {};
-  return pageMetadata({ path: `/pages/${handle}`, title: page.seo.title || page.title, description: page.seo.description });
+  return pageMetadata({ path: `/pages/${handle}`, title: page.seo.title || page.title, description: page.seo.description || page.autoDescription });
 }
 
 export default async function ContentPage({ params }: PageProps<"/pages/[handle]">) {
@@ -39,11 +40,22 @@ export default async function ContentPage({ params }: PageProps<"/pages/[handle]
   const hasBody = Boolean(body?.children?.length);
 
   const context = { title: page.title, crumbs };
+  const structuredData = (
+    <JsonLd
+      data={breadcrumbJsonLd([
+        ...(page.breadcrumbParent.label && page.breadcrumbParent.href
+          ? [{ name: page.breadcrumbParent.label, path: page.breadcrumbParent.href }]
+          : []),
+        { name: page.title, path: `/pages/${handle}` },
+      ])}
+    />
+  );
 
   // The page places its breadcrumb/title itself (e.g. About Us: banner, breadcrumb, content).
   if (hasPageHeader(page.sections)) {
     return (
       <>
+        {structuredData}
         <Sections blocks={page.sections} context={context} />
         {hasBody ? (
           <section className={section}>
@@ -58,6 +70,7 @@ export default async function ContentPage({ params }: PageProps<"/pages/[handle]
 
   return (
     <>
+      {structuredData}
       {before ? <Sections blocks={page.sections} context={context} /> : null}
       {/* With no body text the first section follows the title directly (live spacing). */}
       <section className={cn(section, !hasBody && !before && page.sections.length > 0 && "pb-0")}>

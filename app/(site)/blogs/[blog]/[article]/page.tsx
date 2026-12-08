@@ -5,10 +5,11 @@ import { RichText } from "@/components/ui/rich-text";
 import { ShareLinks } from "@/components/ui/share-links";
 import { section, sectionHeading, textLink } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
-import { getArticle, getArticleParams, getBlog } from "@/lib/content";
+import { getArticle, getArticleParams, getBlog, getSettings } from "@/lib/content";
 import { getImageSize } from "@/lib/image-size";
 import { pickContinueReading } from "@/lib/related-articles";
-import { pageMetadata } from "@/lib/seo";
+import { articleJsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { formatDate } from "@/lib/format";
 
 // Only the handles that exist in the CMS are built; any other URL is a 404.
@@ -62,8 +63,9 @@ export async function generateMetadata({ params }: PageProps<"/blogs/[blog]/[art
 
 export default async function ArticlePage({ params }: PageProps<"/blogs/[blog]/[article]">) {
   const { blog, article: slug } = await params;
-  const [article, blogData] = await Promise.all([getArticle(blog, slug), getBlog(blog)]);
+  const [article, blogData, settings] = await Promise.all([getArticle(blog, slug), getBlog(blog), getSettings()]);
   if (!article) notFound();
+  const path = `/blogs/${blog}/${slug}`;
 
   // Live theme: up to three other posts from the same blog (see pickContinueReading).
   const posts = blogData?.articles ?? [];
@@ -74,6 +76,22 @@ export default async function ArticlePage({ params }: PageProps<"/blogs/[blog]/[
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: article.blogTitle, path: `/blogs/${blog}` },
+            { name: article.title, path },
+          ]),
+          articleJsonLd({
+            path,
+            title: article.title,
+            image: article.image,
+            publishedAt: article.publishedAt,
+            author: article.author,
+            publisher: settings?.siteName || "Mascot Spincontrol India Pvt Ltd",
+          }),
+        ]}
+      />
       <article className={section}>
         <header className={header}>
           <h1 className={headerTitle}>{article.title}</h1>
