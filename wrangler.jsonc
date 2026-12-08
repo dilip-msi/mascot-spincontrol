@@ -16,21 +16,18 @@
       "service": "mascot-spincontrol"
     }
   ],
-  // Cloudflare Email Service: website forms and job applications are emailed
-  // from the Worker (lib/email.ts). On the Workers Free plan it delivers only to
-  // destination addresses verified in the Cloudflare account. Locally the binding
-  // is simulated (the email is printed, not sent); add "remote": true to send
-  // real email while testing.
-  "send_email": [{ "name": "EMAIL" }],
-  // Email settings (not secret). Emails are sent from FORM_EMAIL_FROM with the
-  // visitor's email as the sender name and Reply-To (lib/email.ts).
+  // Email (lib/email.ts) is sent through Resend from FORM_EMAIL_FROM, with the
+  // visitor's email as the sender name and Reply-To. The sender must be on the
+  // domain verified in Resend (notify.mascotspincontrol.in, not the root domain,
+  // so Outlook / Microsoft 365 mail is untouched). The API key is a secret:
+  //   npx wrangler secret put RESEND_API_KEY   (locally: RESEND_API_KEY in .env.local)
   //
   // TESTING: everything goes to dilip@ until the site goes live. For production
   // swap in the commented lines (comma-separated lists are fine):
   //   "FORM_EMAIL_TO": "mohit@mascotspincontrol.in, info@mascotspincontrol.in, social@mascotspincontrol.com, imaan@mascotspincontrol.in",
   //   "CAREERS_EMAIL_TO": "hr@mascotspincontrol.in",
   "vars": {
-    "FORM_EMAIL_FROM": "website@mascotspincontrol.in",
+    "FORM_EMAIL_FROM": "website@notify.mascotspincontrol.in",
     "FORM_EMAIL_FROM_NAME": "Mascot Spincontrol Website",
     "FORM_EMAIL_TO": "dilip@mascotspincontrol.in",
     "CAREERS_EMAIL_TO": "dilip@mascotspincontrol.in"

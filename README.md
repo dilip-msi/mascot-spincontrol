@@ -102,8 +102,9 @@ Never commit them.
 | `NEXT_PUBLIC_KEYSTATIC_CLOUD_PROJECT` | Keystatic Cloud project, e.g. `team/project` |
 | `FORM_EMAIL_TO` | Where website form submissions go (in `wrangler.jsonc` → `vars`; testing: dilip@…, production: info@…) |
 | `CAREERS_EMAIL_TO` | Where job applications go, résumé attached (testing: dilip@…, production: hr@…) |
-| `FORM_EMAIL_FROM` | Sender address on the onboarded domain (website@mascotspincontrol.in) |
+| `FORM_EMAIL_FROM` | Sender address on the domain verified in Resend (website@notify.mascotspincontrol.in) |
+| `RESEND_API_KEY` | Secret. Resend API key (`.env.local` locally, `npx wrangler secret put RESEND_API_KEY` on Cloudflare) |
 
-Email is sent with **Cloudflare Email Service** through the Worker's `EMAIL` binding (`send_email` in
-`wrangler.jsonc`); no API key. On the Workers Free plan it delivers only to destination addresses verified in
-the Cloudflare account. Locally the binding is simulated: emails are printed and saved under `.wrangler/tmp/email/`.
+Email is sent through **Resend** (web API, `lib/email.ts`) from `notify.mascotspincontrol.in`, a subdomain
+verified in Resend with its own DNS records, so the root domain's Outlook / Microsoft 365 mail records are never
+touched. Without `RESEND_API_KEY` the forms show "couldn't be sent" (nothing is emailed).

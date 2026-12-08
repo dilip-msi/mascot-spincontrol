@@ -1,17 +1,16 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 /**
- * Sends email with Cloudflare Email Service, through the Worker's `EMAIL`
- * binding (wrangler.jsonc → "send_email"). No API key is involved.
+ * Sends email through Resend's web API (https://resend.com/docs/api-reference/emails/send-email),
+ * from an address on the notify.mascotspincontrol.in subdomain. The root domain's
+ * mail records (Outlook / Microsoft 365) are never involved.
  *
- * Settings live in wrangler.jsonc → "vars":
- *   FORM_EMAIL_FROM / FORM_EMAIL_FROM_NAME  sender (an address on the onboarded domain)
+ * Settings (wrangler.jsonc → "vars", or .env.local when running locally):
+ *   FORM_EMAIL_FROM / FORM_EMAIL_FROM_NAME  sender (on the domain verified in Resend)
  *   FORM_EMAIL_TO                           website form submissions (contact, brochure, …)
  *   CAREERS_EMAIL_TO                        job applications (falls back to FORM_EMAIL_TO)
- *
- * On the Workers Free plan, Cloudflare delivers only to destination addresses
- * verified in the account (Email Service → Email Routing → Destination
- * Addresses). Locally the binding is simulated: the email is printed, not sent.
+ * Secret (never in wrangler.jsonc or git):
+ *   RESEND_API_KEY   `npx wrangler secret put RESEND_API_KEY` for Cloudflare, .env.local locally
  */
 
 export type EmailAttachment = { filename: string; type: string; content: ArrayBuffer };
@@ -99,43 +98,83 @@ ${filled
   return { html, text };
 }
 
+type Settings = Partial<Record<"RESEND_API_KEY" | "FORM_EMAIL_FROM" | "FORM_EMAIL_FROM_NAME" | "FORM_EMAIL_TO" | "CAREERS_EMAIL_TO", string>>;
+
+/** process.env (.env.local, Vercel), then Cloudflare's vars and secrets when running as a Worker. */
+async function settings(): Promise<Settings> {
+  let env: Settings = {};
+  try {
+    env = (await getCloudflareContext({ async: true })).env as Settings;
+  } catch {
+    // Not running on Cloudflare (or its dev proxy).
+  }
+  // .env.local wins locally, so a value can be overridden for a test without editing wrangler.jsonc.
+  const read = (key: keyof Settings) => process.env[key] || env[key] || undefined;
+  return {
+    RESEND_API_KEY: read("RESEND_API_KEY"),
+    FORM_EMAIL_FROM: read("FORM_EMAIL_FROM"),
+    FORM_EMAIL_FROM_NAME: read("FORM_EMAIL_FROM_NAME"),
+    FORM_EMAIL_TO: read("FORM_EMAIL_TO"),
+    CAREERS_EMAIL_TO: read("CAREERS_EMAIL_TO"),
+  };
+}
+
+/** `"visitor@gmail.com" <website@notify…>`: the name is quoted, and the visitor can't break out of it. */
+function fromHeader(name: string, address: string) {
+  const safe = name.replace(/[\r\n]/g, " ").replace(/["\\]/g, "").trim();
+  return safe ? `"${safe}" <${address}>` : address;
+}
+
+function toBase64(buffer: ArrayBuffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+
 export async function sendEmail(email: Email): Promise<SendResult> {
-  const { env } = await getCloudflareContext({ async: true });
+  const env = await settings();
   const from = env.FORM_EMAIL_FROM;
   const address = email.inbox === "careers" ? env.CAREERS_EMAIL_TO || env.FORM_EMAIL_TO : env.FORM_EMAIL_TO;
   const to = (address ?? "")
     .split(",")
     .map((address) => address.trim())
     .filter(Boolean);
-  if (!env.EMAIL || !from || to.length === 0) return { ok: false, reason: "not-configured" };
+  if (!env.RESEND_API_KEY || !from || to.length === 0) return { ok: false, reason: "not-configured" };
 
   const { html, text } = render(email.subject, email.rows);
   try {
-    await env.EMAIL.send({
-      // Sender name = the visitor's email (as the old Shopify emails showed it).
-      from: { email: from, name: email.replyTo || env.FORM_EMAIL_FROM_NAME || "Mascot Spincontrol Website" },
-      to,
-      subject: email.subject,
-      html,
-      text,
-      ...(email.replyTo ? { replyTo: email.replyTo } : {}),
-      ...(email.attachments?.length
-        ? {
-            attachments: email.attachments.map((a) => ({
-              disposition: "attachment" as const,
-              filename: a.filename,
-              type: a.type,
-              content: a.content,
-            })),
-          }
-        : {}),
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        // Sender name = the visitor's email (as the old Shopify emails showed it).
+        from: fromHeader(email.replyTo || env.FORM_EMAIL_FROM_NAME || "Mascot Spincontrol Website", from),
+        to,
+        subject: email.subject,
+        html,
+        text,
+        ...(email.replyTo ? { reply_to: email.replyTo } : {}),
+        ...(email.attachments?.length
+          ? {
+              attachments: email.attachments.map((a) => ({
+                filename: a.filename,
+                content: toBase64(a.content),
+                content_type: a.type,
+              })),
+            }
+          : {}),
+      }),
+      signal: AbortSignal.timeout(15_000),
     });
+    if (!response.ok) {
+      // e.g. 403 "domain is not verified", 422 invalid address, 429 rate limit.
+      console.error("[email] Resend rejected the email", response.status, await response.text().catch(() => ""));
+      return { ok: false, reason: "failed" };
+    }
     return { ok: true };
   } catch (error) {
-    // Cloudflare errors carry a `code`, e.g. E_RECIPIENT_PLAN_RESTRICTED when the
-    // recipient isn't a verified destination address on the Free plan.
-    const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
-    console.error("[email] Cloudflare Email Service failed", code, error);
+    console.error("[email] Resend request failed", error);
     return { ok: false, reason: "failed" };
   }
 }
