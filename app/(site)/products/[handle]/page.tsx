@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { getRelatedServices, getService, getServiceSlugs } from "@/lib/content";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { InquireLink } from "@/components/forms/inquire-link";
 
 /** Image column and an info column; stacked on phones. */
@@ -39,7 +40,7 @@ export async function generateMetadata({
   return pageMetadata({
     path: `/products/${handle}`,
     title: service.seo.title || service.title,
-    description: service.seo.description || service.summary,
+    description: service.seo.description || service.summary || service.autoDescription,
     image: service.images.find(Boolean),
   });
 }
@@ -57,6 +58,7 @@ export default async function ServicePage({
 
   return (
     <>
+      <JsonLd data={breadcrumbJsonLd([{ name: service.title, path: `/products/${handle}` }])} />
       <section className={section}>
         <div className={productGrid}>
           <div>

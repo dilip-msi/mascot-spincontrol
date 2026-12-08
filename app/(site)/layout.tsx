@@ -4,6 +4,7 @@ import { Analytics } from "@/components/layout/analytics";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getSettings } from "@/lib/content";
+import { isTestDeployment } from "@/lib/seo";
 import "@/styles/globals.css";
 
 // The live Shopify theme uses these three Google Fonts.
@@ -17,7 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://mascotspincontrol.in"),
     // Same title format as the live site: "Page | Mascot Spincontrol India Pvt Ltd".
     title: { default: settings?.defaultSeo.title || siteName, template: `%s | ${siteName}` },
-    description: settings?.defaultSeo.description || undefined,
+    // No site-wide meta description: Google would see the same text on every
+    // page. Pages without their own use it only as share text (lib/seo.ts).
+    ...(isTestDeployment ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       siteName,
       images: settings?.shareImage ? [settings.shareImage] : undefined,

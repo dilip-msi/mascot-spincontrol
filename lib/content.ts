@@ -77,7 +77,7 @@ export async function getService(slug: string) {
   return safe(async () => {
     const entry = await reader.collections.services.read(slug, deep);
     if (!entry || !entry.published) return null;
-    return toPlain({ slug, ...entry });
+    return toPlain({ slug, ...entry, autoDescription: await excerpt(entry.body) });
   }, null);
 }
 
@@ -108,7 +108,7 @@ export async function getCollection(slug: string) {
     const entry = await reader.collections.collections.read(slug, deep);
     if (!entry || !entry.published) return null;
     const services = await getServiceCards(entry.services);
-    return toPlain({ slug, ...entry, services });
+    return toPlain({ slug, ...entry, services, autoDescription: await excerpt(entry.description) });
   }, null);
 }
 
@@ -150,7 +150,7 @@ export async function getPage(slug: string) {
   return safe(async () => {
     const entry = await reader.collections.pages.read(slug, deep);
     if (!entry || !entry.published) return null;
-    return toPlain({ slug, ...entry });
+    return toPlain({ slug, ...entry, autoDescription: await excerpt(entry.body) });
   }, null);
 }
 
@@ -287,6 +287,40 @@ async function markdocText(field: unknown, limit = 2000): Promise<string> {
     if (node.type === "text" && typeof node.attributes.content === "string") parts.push(node.attributes.content);
   }
   return parts.join(" ").replace(/\s+/g, " ").trim().slice(0, limit);
+}
+
+/**
+ * About 155 characters of an entry's text, cut at a word: the meta description
+ * Shopify generated when no "SEO description" was written. Empty when the
+ * entry has no text of its own (e.g. a page built only from sections).
+ */
+async function excerpt(field: unknown, limit = 155): Promise<string> {
+  const text = (await markdocText(field, 1000)).replace(/\s+([.,;:!?)])/g, "$1");
+  if (text.length <= limit) return text;
+  return `${text.slice(0, limit + 1).replace(/\s+\S*$/, "")}…`;
+}
+
+/** Every public URL, for /sitemap.xml. Hidden entries are left out, as on the site itself. */
+export async function getSitemapPaths(): Promise<{ path: string; lastModified?: string }[]> {
+  const [services, collections, pages, blogs, articles, jobs] = await Promise.all([
+    getServiceSlugs(),
+    getCollectionSlugs(),
+    getPageSlugs(),
+    getBlogSlugs(),
+    safe(readPublishedArticles, []),
+    getJobSlugs(),
+  ]);
+  return [
+    { path: "/" },
+    ...collections.map((slug) => ({ path: `/collections/${slug}` })),
+    ...services.map((slug) => ({ path: `/products/${slug}` })),
+    ...pages.map((slug) => ({ path: `/pages/${slug}` })),
+    ...blogs.map((slug) => ({ path: `/blogs/${slug}` })),
+    ...articles
+      .filter((a) => a.entry.blog)
+      .map((a) => ({ path: `/blogs/${a.entry.blog}/${a.slug}`, lastModified: a.entry.publishedAt || undefined })),
+    ...jobs.map((slug) => ({ path: `/careers/${slug}` })),
+  ];
 }
 
 /**

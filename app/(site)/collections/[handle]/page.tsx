@@ -5,7 +5,8 @@ import { CollectionBrowser } from "@/components/collection/collection-browser";
 import { section, sectionHeading, visuallyHidden } from "@/components/ui/styles";
 import { cn } from "@/lib/cn";
 import { getCollection, getCollectionCards, getCollectionSlugs } from "@/lib/content";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 // Only the handles that exist in the CMS are built; any other URL is a 404.
 export const dynamicParams = false;
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/collections/[hand
   const { handle } = await params;
   const collection = await getCollection(handle);
   if (!collection) return {};
-  return pageMetadata({ path: `/collections/${handle}`, title: collection.seo.title || collection.title, description: collection.seo.description });
+  return pageMetadata({ path: `/collections/${handle}`, title: collection.seo.title || collection.title, description: collection.seo.description || collection.autoDescription });
 }
 
 export default async function CollectionPage({ params }: PageProps<"/collections/[handle]">) {
@@ -32,6 +33,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
 
   return (
     <section className={cn(section, "pb-8 md:pb-[72px]")}>
+      <JsonLd data={breadcrumbJsonLd([{ name: collection.title, path: `/collections/${handle}` }])} />
       {/* The live theme shows this fixed heading above every collection. As a <p>
           it has no heading letter-spacing on desktop. The collection's own
           description is not shown (the live collection header is switched off). */}
