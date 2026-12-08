@@ -140,7 +140,16 @@ export async function sendEmail(email: Email): Promise<SendResult> {
     .split(",")
     .map((address) => address.trim())
     .filter(Boolean);
-  if (!env.RESEND_API_KEY || !from || to.length === 0) return { ok: false, reason: "not-configured" };
+  if (!env.RESEND_API_KEY || !from || to.length === 0) {
+    // Names only, never values: shows in the host's logs (Vercel → Logs, Cloudflare → Workers Logs).
+    const missing = [
+      !env.RESEND_API_KEY && "RESEND_API_KEY",
+      !from && "FORM_EMAIL_FROM",
+      to.length === 0 && (email.inbox === "careers" ? "CAREERS_EMAIL_TO / FORM_EMAIL_TO" : "FORM_EMAIL_TO"),
+    ].filter(Boolean);
+    console.error("[email] Not sent: missing setting(s)", missing.join(", "));
+    return { ok: false, reason: "not-configured" };
+  }
 
   const { html, text } = render(email.subject, email.rows);
   try {
