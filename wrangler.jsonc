@@ -29,8 +29,8 @@
   "vars": {
     "FORM_EMAIL_FROM": "website@notify.mascotspincontrol.in",
     "FORM_EMAIL_FROM_NAME": "Mascot Spincontrol Website",
-    "FORM_EMAIL_TO": "dilip@mascotspincontrol.in",
-    "CAREERS_EMAIL_TO": "dilip@mascotspincontrol.in"
+    "FORM_EMAIL_TO": "social@mascotspincontrol.com",
+    "CAREERS_EMAIL_TO": "social@mascotspincontrol.com"
   }
   // Deliberately no R2/KV/D1/Images bindings: every page is prerendered at build
   // time and served from static assets, which keeps the site on the free plan.
