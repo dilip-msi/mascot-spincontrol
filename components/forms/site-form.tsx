@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { submitForm, type FormState } from "@/lib/actions/submit-form";
 import { forms } from "@/lib/forms";
+import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { visuallyHidden } from "@/components/ui/styles";
 import { useFormSubmit } from "./use-form-submit";
@@ -76,10 +77,16 @@ export function SiteForm({ formId, brochureUrl }: { formId: string; brochureUrl?
   const onSubmit = useFormSubmit(action);
 
   useEffect(() => {
-    if (state.status === "success" && definition?.redirectToBrochure && brochureUrl) {
-      window.location.href = brochureUrl;
-    }
-  }, [state.status, definition, brochureUrl]);
+    if (state.status !== "success" || !definition) return;
+    // Google Analytics: each sent enquiry shows up live in GA4 → Realtime as
+    // "generate_lead", named like the email subject (e.g. "Product Enquiry (SPF Value)").
+    const service = new URLSearchParams(window.location.search).get("service")?.slice(0, 100) ?? "";
+    trackEvent("generate_lead", {
+      form_name: formId === "contact" && service ? `Product Enquiry (${service})` : definition.emailName,
+      ...(service ? { service } : {}),
+    });
+    if (definition.redirectToBrochure && brochureUrl) window.location.href = brochureUrl;
+  }, [state.status, definition, brochureUrl, formId]);
 
   // "Inquire Now" on a service page links here with ?service=<name>: pre-fill the
   // claims box and send the test's name and the page with the form, so the email

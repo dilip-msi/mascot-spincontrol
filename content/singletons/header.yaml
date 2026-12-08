@@ -22,9 +22,6 @@ menu:
         href: "/pages/body-in-vivo"
       - label: "Consumer Market Research"
         href: "/pages/consumer-market-research"
-  - label: "Turnkey Advice"
-    href: "/pages/turnkey-advise"
-    children: []
   - label: "Pledge With Us"
     href: "/pages/pledge-with-us"
     children: []

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ProductZoom } from "@/components/ui/product-zoom";
@@ -16,6 +15,7 @@ import {
 import { cn } from "@/lib/cn";
 import { getRelatedServices, getService, getServiceSlugs } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { InquireLink } from "@/components/forms/inquire-link";
 
 /** Image column and an info column; stacked on phones. */
 const productGrid =
@@ -89,12 +89,7 @@ export default async function ServicePage({
               {service.title}
             </h1>
             {/* Replaces Shopify's quote app: sends the visitor to the contact form. */}
-            <Link
-              href={`/pages/contact?service=${encodeURIComponent(service.title)}`}
-              className={inquireButton}
-            >
-              Inquire Now
-            </Link>
+            <InquireLink service={service.title} className={inquireButton} />
             <div className="rich-text mt-[29px] text-[15px] leading-[22.5px] md:mt-[28px] md:text-[16px] md:leading-[24px]">
               <RichText content={service.body} />
             </div>
