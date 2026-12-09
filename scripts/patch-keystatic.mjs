@@ -15,6 +15,10 @@
  *      the website" / "Accepting applications"), which can be undone any time.
  *   7. Yes/No switches show as "Yes" / "No" in the lists (not true/false), so
  *      the "Visible on the website" column shows which entries are hidden.
+ *   8. The "Edit item" pop-up (footer columns, sections, links…) gets a Cancel
+ *      button and an X. Keystatic applies edits there as you type, so Cancel,
+ *      X and Esc put the item back as it was when the pop-up opened; Done keeps
+ *      the changes. (Nothing is saved to the site until the page's Save.)
  *
  * Safe to run again: an already patched file is left alone. The untouched
  * original is kept next to it (.orig), so a newer version of these fixes is
@@ -23,13 +27,19 @@
  * warning is printed (installs and deploys still work, the editor just behaves
  * as stock Keystatic); then update the patterns below.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-const MARK = "/* mascot-ux-patch v2 */";
+const MARK = "/* mascot-ux-patch v4 */";
 const require = createRequire(import.meta.url);
-const file = path.join(path.dirname(require.resolve("@keystatic/core/package.json")), "dist/keystatic-core-ui.js");
+const dist = path.join(path.dirname(require.resolve("@keystatic/core/package.json")), "dist");
+const file = path.join(dist, "keystatic-core-ui.js");
+// The "Edit item" pop-up lives in a shared chunk whose name has a build hash (index-xxxxxxxx.js).
+const itemDialogFile = readdirSync(dist)
+  .filter((name) => /^index-[\w-]+\.js$/.test(name))
+  .map((name) => path.join(dist, name))
+  .find((candidate) => readFileSync(candidate, "utf8").includes("function ArrayEditItemModalContent"));
 
 // Warn before closing or reloading the tab while there are unsaved changes.
 const leaveWarning = (hasChanged) =>
@@ -141,18 +151,115 @@ const edits = [
   },
 ];
 
-const original = `${file}.orig`;
-let source = readFileSync(file, "utf8");
-if (source.includes(MARK)) {
-  console.log("[patch-keystatic] already applied");
-} else {
+const itemDialogEdits = [
+  {
+    name: "edit item pop-up: helper that puts an item back as it was",
+    from: `function valueToUpdater(value, schema) {`,
+    to: `const __mascotEditSnapshots = new WeakMap();
+function __mascotRestoreEditedItem(props) {
+  const snapshot = __mascotEditSnapshots.get(props.schema);
+  __mascotEditSnapshots.delete(props.schema);
+  const element = snapshot && props.elements[snapshot.index];
+  if (element) setValueToPreviewProps(snapshot.value, element);
+}
+function valueToUpdater(value, schema) {`,
+  },
+  {
+    name: "edit item pop-up: remember the item when it opens",
+    from: `  if ($[19] === Symbol.for("react.memo_cache_sentinel")) {
+    t9 = idx => {
+      setModalState({
+        state: "edit",`,
+    to: `  if (true) {
+    t9 = idx => {
+      __mascotEditSnapshots.set(props.schema, { index: idx, value: previewPropsToValue(props.elements[idx]) });
+      setModalState({
+        state: "edit",`,
+  },
+  {
+    name: "edit item pop-up: X and Esc undo the changes",
+    from: `  if ($[25] === Symbol.for("react.memo_cache_sentinel")) {
+    t12 = () => {
+      setModalState({`,
+    to: `  if (true) {
+    t12 = () => {
+      if (modalState.state === "edit") __mascotRestoreEditedItem(props);
+      setModalState({`,
+  },
+  {
+    name: "edit item pop-up: Cancel button",
+    from: `    if ($[36] !== formId) {
+      t17 = /*#__PURE__*/jsx(ButtonGroup, {
+        children: /*#__PURE__*/jsx(Button, {
+          form: formId,
+          prominence: "high",
+          type: "submit",
+          children: "Done"
+        })
+      });`,
+    to: `    if (true) {
+      t17 = /*#__PURE__*/jsxs(ButtonGroup, {
+        children: [/*#__PURE__*/jsx(Button, {
+          onPress: () => {
+            __mascotRestoreEditedItem(props);
+            setModalState({ state: "closed" });
+          },
+          children: "Cancel"
+        }), /*#__PURE__*/jsx(Button, {
+          form: formId,
+          prominence: "high",
+          type: "submit",
+          children: "Done"
+        })]
+      });`,
+  },
+  {
+    name: "edit item pop-up: imports for the X button",
+    from: `import { Content, Footer, ClearSlots } from '@keystar/ui/slots';`,
+    to: `import { Content, Footer, ClearSlots, Header as __MascotHeader } from '@keystar/ui/slots';
+import { xIcon as __mascotXIcon } from '@keystar/ui/icon/icons/xIcon';`,
+  },
+  {
+    // Keystatic's own X (isDismissable) hides the Done/Cancel buttons, so the X
+    // goes in the dialog's header area instead.
+    name: "edit item pop-up: X button",
+    from: `      t18 = /*#__PURE__*/jsxs(Dialog, {
+        children: [t14, t16, t17]`,
+    to: `      t18 = /*#__PURE__*/jsxs(Dialog, {
+        children: [t14, /*#__PURE__*/jsx(__MascotHeader, {
+          children: /*#__PURE__*/jsx(ActionButton, {
+            prominence: "low",
+            "aria-label": "Close without keeping changes",
+            marginStart: "auto",
+            onPress: () => {
+              __mascotRestoreEditedItem(props);
+              setModalState({ state: "closed" });
+            },
+            children: /*#__PURE__*/jsx(Icon, { src: __mascotXIcon })
+          })
+        }), t16, t17]`,
+  },
+];
+
+/** Applies all of a file's edits or none, keeping Keystatic's original next to it (.orig). */
+function patchFile(target, fileEdits, label) {
+  if (!target) {
+    console.warn(`[patch-keystatic] WARNING: ${label}: file not found in @keystatic/core, skipped.`);
+    return;
+  }
+  const original = `${target}.orig`;
+  let source = readFileSync(target, "utf8");
+  if (source.includes(MARK)) {
+    console.log(`[patch-keystatic] ${label}: already applied`);
+    return;
+  }
   // Start from Keystatic's own file: an older version of this patch may be applied.
   if (source.includes("mascot-ux-patch") && existsSync(original)) source = readFileSync(original, "utf8");
   else if (!source.includes("mascot-ux-patch")) writeFileSync(original, source);
   // Keep the original line endings whatever this machine uses.
   const eol = source.includes("\r\n") ? "\r\n" : "\n";
   const missing = [];
-  for (const edit of edits) {
+  for (const edit of fileEdits) {
     const from = edit.from.replace(/\n/g, eol);
     const count = source.split(from).length - 1;
     if (count !== 1) missing.push(`${edit.name} (found ${count}×)`);
@@ -162,10 +269,13 @@ if (source.includes(MARK)) {
     // All or nothing (a half-patched editor would be confusing), and never fail
     // the install: deploys keep working, the editor just behaves as stock Keystatic.
     console.warn(
-      `[patch-keystatic] WARNING: Keystatic's editor code has changed, so the editor UX fixes were NOT applied:\n  - ${missing.join("\n  - ")}\nUpdate scripts/patch-keystatic.mjs for the new @keystatic/core version.`,
+      `[patch-keystatic] WARNING: ${label}: Keystatic's editor code has changed, so these fixes were NOT applied:\n  - ${missing.join("\n  - ")}\nUpdate scripts/patch-keystatic.mjs for the new @keystatic/core version.`,
     );
-  } else {
-    writeFileSync(file, `${MARK}\n${source}`);
-    console.log(`[patch-keystatic] applied ${edits.length} editor fixes`);
+    return;
   }
+  writeFileSync(target, `${MARK}\n${source}`);
+  console.log(`[patch-keystatic] ${label}: applied ${fileEdits.length} fixes`);
 }
+
+patchFile(file, edits, "editor pages");
+patchFile(itemDialogFile, itemDialogEdits, "edit item pop-up");

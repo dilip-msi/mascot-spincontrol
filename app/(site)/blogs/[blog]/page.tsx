@@ -45,6 +45,8 @@ export default async function BlogPage({ params }: PageProps<"/blogs/[blog]">) {
           // eslint-disable-next-line @next/next/no-img-element -- full-bleed banner
           <img src={blog.bannerImage} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
         ) : null}
+        {/* Live theme darkens every blog banner (30% black) so the white title stands out. */}
+        {blog.bannerImage ? <div className="absolute inset-0 bg-black/30" aria-hidden="true" /> : null}
         {blog.bannerTitle ? <p className={heroTitle}>{blog.bannerTitle}</p> : null}
       </section>
 

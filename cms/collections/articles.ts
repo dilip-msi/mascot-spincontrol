@@ -14,7 +14,8 @@ export const articles = collection({
       slug: { label: "URL handle", description: "Used in the address: /blogs/<blog>/<handle>" },
     }),
     blog: fields.relationship({
-      label: "Blog",
+      label: "Blog category",
+      description: "Which blog page lists this post (Skin, Hair, FAQ…). Its address is /blogs/<category>/<handle>.",
       collection: "blogs",
       validation: { isRequired: true },
     }),

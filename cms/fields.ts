@@ -24,12 +24,13 @@ export const seo = fields.object(
   {
     title: fields.text({
       label: "SEO title",
-      description: "Shown in Google and the browser tab. Leave empty to use the page title.",
+      description: "Optional. Shown in Google and the browser tab. Leave empty to use the title above (recommended).",
     }),
     description: fields.text({
       label: "SEO description",
       multiline: true,
-      description: "Shown under the title in Google results (about 155 characters).",
+      description:
+        "Optional. Shown under the title in Google results (about 155 characters). Leave empty and the website uses the first lines of the text automatically; write one only to choose your own wording.",
     }),
   },
   { label: "Search engine listing" },

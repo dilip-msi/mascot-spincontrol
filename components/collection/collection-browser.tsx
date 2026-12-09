@@ -208,7 +208,7 @@ export function CollectionBrowser({
       >
         {visible.map((s) => (
           <li key={s.slug}>
-            <Link href={`/products/${s.slug}`} className={serviceCardStyles.card}>
+            <Link href={`/collections/${slug}/products/${s.slug}`} className={serviceCardStyles.card}>
               <div className={serviceCardStyles.media}>
                 {s.image ? (
                   // eslint-disable-next-line @next/next/no-img-element -- images are pre-sized at import

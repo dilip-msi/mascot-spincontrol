@@ -2,7 +2,7 @@ import { collection, fields } from "@keystatic/core";
 import { imageField, seo } from "../fields";
 
 export const blogs = collection({
-  label: "Blogs",
+  label: "Blog categories",
   slugField: "title",
   path: "content/blogs/*",
   format: { data: "yaml" },

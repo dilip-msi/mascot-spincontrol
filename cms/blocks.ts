@@ -16,7 +16,7 @@ export const sections = fields.blocks(
           description: "e.g. 2.78 for a wide banner. When set, it replaces the height above.",
         }),
         mobileAspectRatio: fields.number({ label: "Shape on phones (width ÷ height, optional)" }),
-        darken: fields.checkbox({ label: "Darken the image (helps the title stand out)", defaultValue: false }),
+        darken: fields.checkbox({ label: "Darken the image (helps the title stand out)", description: "Adds a light black layer over the picture, as on the live site's banners.", defaultValue: true }),
       }),
     },
     pageHeader: {
