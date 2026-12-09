@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getFooter } from "@/lib/content";
 import { cn } from "@/lib/cn";
-import { socialIcons, WhatsappIcon } from "@/components/ui/icons";
+import { socialIcons } from "@/components/ui/icons";
+import { WhatsappButton } from "@/components/layout/whatsapp-button";
 
 /** Social icon hover colours, as on the live theme. */
 const socialHover: Record<keyof typeof socialIcons, string> = {
@@ -86,15 +87,7 @@ export async function SiteFooter() {
       </footer>
 
       {footer.whatsappNumber ? (
-        <a
-          className="fixed right-5 bottom-5 z-90 grid size-[54px] place-items-center rounded-[50%] bg-[#25d366] [box-shadow:0_2px_8px_rgb(0_0_0/0.25)]"
-          href={`https://wa.me/${footer.whatsappNumber}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat with us on WhatsApp"
-        >
-          <WhatsappIcon className="size-[30px] fill-white" />
-        </a>
+        <WhatsappButton number={footer.whatsappNumber} message={footer.whatsappMessage} />
       ) : null}
     </>
   );

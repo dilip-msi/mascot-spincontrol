@@ -39,7 +39,11 @@ export const footer = singleton({
     }),
     whatsappNumber: fields.text({
       label: "WhatsApp number for the floating chat button",
-      description: "International format without + or spaces, e.g. 919820055513. Leave empty to hide.",
+      description: "International format without + or spaces, e.g. 918291013030. Leave empty to hide.",
+    }),
+    whatsappMessage: fields.text({
+      label: "WhatsApp starting message (optional)",
+      description: "Typed into the chat for the visitor when WhatsApp opens, e.g. \"Hi Mascot Spincontrol\".",
     }),
   },
 });
