@@ -118,7 +118,7 @@ export async function getCollectionCards(slugs: readonly (string | null)[]) {
       slugs.filter((s): s is string => Boolean(s)).map(async (slug) => {
         const entry = await reader.collections.collections.read(slug);
         if (!entry || !entry.published) return null;
-        return { slug, title: entry.title, image: entry.image };
+        return { slug, title: entry.title, image: entry.image, tileImage: entry.tileImage };
       }),
     );
     return cards.filter((c) => c !== null);
@@ -265,12 +265,15 @@ export async function getJob(slug: string) {
 // Cross-cutting queries
 // ---------------------------------------------------------------------------
 
+/** Collections holding (almost) every test: no use for picking related tests. */
+const CATCH_ALL_COLLECTIONS = new Set(["product-testing", "best-selling-collection", "new-collection"]);
+
 /** "You may also like": other services from the first collection containing this one. */
 export async function getRelatedServices(slug: string, limit = 4) {
   return safe(async () => {
     const collections = await reader.collections.collections.all();
     const home = collections.find(
-      (c) => c.entry.published && c.slug !== "product-testing" && c.entry.services.includes(slug),
+      (c) => c.entry.published && !CATCH_ALL_COLLECTIONS.has(c.slug) && c.entry.services.includes(slug),
     );
     if (!home) return [];
     const others = home.entry.services.filter((s) => s && s !== slug);
@@ -312,6 +315,7 @@ export async function getSitemapPaths(): Promise<{ path: string; lastModified?: 
   ]);
   return [
     { path: "/" },
+    { path: "/collections" },
     ...collections.map((slug) => ({ path: `/collections/${slug}` })),
     ...services.map((slug) => ({ path: `/products/${slug}` })),
     ...pages.map((slug) => ({ path: `/pages/${slug}` })),

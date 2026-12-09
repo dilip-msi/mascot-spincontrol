@@ -13,6 +13,7 @@ export const collections = collection({
       slug: { label: "URL handle", description: "Used in the address: /collections/<handle>" },
     }),
     image: imageField("Image", "collections"),
+    tileImage: imageField("Picture on the Collections page (/collections)", "collections"),
     description: richText("Description", "collections"),
     services: fields.multiRelationship({
       label: "Services in this collection",

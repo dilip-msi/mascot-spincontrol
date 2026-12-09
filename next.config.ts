@@ -39,7 +39,6 @@ const nextConfig: NextConfig = {
       { source: "/checkouts/:path*", destination: "/pages/contact", permanent: true },
       { source: "/account", destination: "/", permanent: true },
       { source: "/account/:path*", destination: "/", permanent: true },
-      { source: "/collections", destination: "/pages/product-testing", permanent: true },
       { source: "/collections/all", destination: "/pages/product-testing", permanent: true },
       { source: "/blogs", destination: "/blogs/latest-posts", permanent: true },
       // CareerHire app pages (/a/careers…) now live at /pages/careers and /careers/<job>.

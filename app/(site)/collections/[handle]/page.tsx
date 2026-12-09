@@ -29,7 +29,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
   // "Browse collections" in the side panel: every published collection, A-Z (live).
   const collections = (await getCollectionCards(slugs))
     .map(({ slug, title }) => ({ slug, title }))
-    .sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }));
+    .sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }) || a.slug.localeCompare(b.slug));
 
   return (
     <section className={cn(section, "pb-8 md:pb-[72px]")}>
