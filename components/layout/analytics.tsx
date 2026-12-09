@@ -1,4 +1,5 @@
 import Script from "next/script";
+import { isTestDeployment } from "@/lib/seo";
 
 type AnalyticsSettings = {
   gtmId?: string;
@@ -20,8 +21,11 @@ function ids(value: string | undefined): string[] {
  * The tracking the live Shopify site ran (Site settings → Analytics in the CMS):
  * Google Tag Manager, Google Analytics / Ads (gtag), Meta pixel, Microsoft Clarity
  * and LinkedIn Insight. Each one is skipped when its ID is empty.
+ * Nothing is loaded on the Vercel test site, so test visits and test form
+ * submissions never show up in the real reports.
  */
 export function Analytics({ settings }: { settings: AnalyticsSettings | null | undefined }) {
+  if (isTestDeployment) return null;
   const [gtm] = ids(settings?.gtmId);
   const google = ids(settings?.googleTagIds);
   const [pixel] = ids(settings?.metaPixelId);
